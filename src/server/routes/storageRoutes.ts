@@ -9,6 +9,7 @@ import type {
 } from '../../types/polyglot';
 import {
   clearSessionCookie,
+  getValidatedGoogleClientId,
   getVerifiedSessionFromRequest,
   resolveRequestUserId,
   setSessionCookie,
@@ -59,7 +60,7 @@ export function createStorageRouter(): Router {
 
   router.get('/api/auth/config', (_req, res) => {
     res.json({
-      googleClientId: process.env.GOOGLE_CLIENT_ID || process.env.VITE_GOOGLE_CLIENT_ID || '',
+      googleClientId: getValidatedGoogleClientId(),
       projectId: process.env.GCP_PROJECT_ID || 'agent-md-506215',
       region: 'southamerica-east1',
     });

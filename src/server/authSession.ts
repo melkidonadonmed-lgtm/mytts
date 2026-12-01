@@ -38,8 +38,11 @@ function getSessionSecret(): string {
   return configured && configured.length > 0 ? configured : EPHEMERAL_DEV_SECRET;
 }
 
-function getExpectedGoogleClientId(): string {
-  return (process.env.GOOGLE_CLIENT_ID || process.env.VITE_GOOGLE_CLIENT_ID || '').trim();
+const GOOGLE_CLIENT_ID_PATTERN = /^[0-9]+-[a-z0-9-]+\.apps\.googleusercontent\.com$/i;
+
+export function getValidatedGoogleClientId(): string {
+  const raw = (process.env.GOOGLE_CLIENT_ID || process.env.VITE_GOOGLE_CLIENT_ID || '').trim();
+  return GOOGLE_CLIENT_ID_PATTERN.test(raw) ? raw : '';
 }
 
 export function deriveCanonicalGoogleUid(params: {
@@ -58,7 +61,7 @@ export async function verifyGoogleIdToken(
   idToken: string,
   oauthClient?: Pick<OAuth2Client, 'verifyIdToken'>
 ): Promise<GoogleVerifyResult> {
-  const expectedClientId = getExpectedGoogleClientId();
+  const expectedClientId = getValidatedGoogleClientId();
   if (!expectedClientId) {
     return {
       ok: false,

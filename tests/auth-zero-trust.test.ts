@@ -277,6 +277,42 @@ async function runSuite(): Promise<void> {
       assert.strictEqual(verifyLiveTicket(tampered).ok, false);
     });
 
+    test('10. Malformed/concatenated GOOGLE_CLIENT_ID fails closed on GET /api/auth/config and POST /api/auth/google (zero secret leak)', async () => {
+      const savedCid = process.env.GOOGLE_CLIENT_ID;
+      try {
+        process.env.GOOGLE_CLIENT_ID =
+          '1044179901556-abc123.apps.googleusercontent.comAUTH_SESSION_SECRET=leakedsecret123';
+
+        const cfgResp = await fetch(`${baseUrl}/api/auth/config`);
+        assert.strictEqual(cfgResp.status, 200);
+        const rawText = await cfgResp.text();
+        assert.strictEqual(rawText.includes('leakedsecret123'), false, 'Config endpoint must never leak appended env values');
+        const cfgJson = JSON.parse(rawText) as { googleClientId?: string };
+        assert.strictEqual(cfgJson.googleClientId, '');
+
+        const fakeJwt = 'eyJhbGciOiJSUzI1NiJ9.eyJzdWIiOiIxMjMifQ.ZmFrZQ';
+        const loginResp = await fetch(`${baseUrl}/api/auth/google`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ credential: fakeJwt }),
+        });
+        assert.strictEqual(loginResp.status, 401);
+
+        const cleanId = '1044179901556-i7e3uovbmip4qngr5aha93rp9qdo30qv.apps.googleusercontent.com';
+        process.env.GOOGLE_CLIENT_ID = cleanId;
+        const cleanResp = await fetch(`${baseUrl}/api/auth/config`);
+        assert.strictEqual(cleanResp.status, 200);
+        const cleanJson = (await cleanResp.json()) as { googleClientId?: string };
+        assert.strictEqual(cleanJson.googleClientId, cleanId);
+      } finally {
+        if (savedCid === undefined) {
+          delete process.env.GOOGLE_CLIENT_ID;
+        } else {
+          process.env.GOOGLE_CLIENT_ID = savedCid;
+        }
+      }
+    });
+
     let passed = 0;
     for (const item of tests) {
       await item.fn();

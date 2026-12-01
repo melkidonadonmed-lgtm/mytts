@@ -52,9 +52,15 @@ export interface AuthModalProps {
   onClose: () => void;
 }
 
+const GOOGLE_CLIENT_ID_PATTERN = /^[0-9]+-[a-z0-9-]+\.apps\.googleusercontent\.com$/i;
+let initializedGsiClientId: string | null = null;
+let activeGsiCredentialCallback: ((credential: string) => Promise<void>) | null = null;
+
 export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
   const dialogRef = useRef<HTMLDialogElement | null>(null);
   const gsiContainerRef = useRef<HTMLDivElement | null>(null);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
 
   const [session, setSession] = useState<GoogleUserSession>(() => getActiveSession());
   const [googleClientId, setGoogleClientId] = useState<string>('');
@@ -87,31 +93,45 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
 
   useEffect(() => {
     if (!isOpen || !googleClientId) return;
-    if (!googleClientId.endsWith('.apps.googleusercontent.com')) {
+    if (!GOOGLE_CLIENT_ID_PATTERN.test(googleClientId)) {
       setErrorMsg('GOOGLE_CLIENT_ID configurado no servidor possui formato inválido.');
       return;
     }
 
     let cancelled = false;
+    const handleCredential = async (credential: string) => {
+      if (cancelled) return;
+      try {
+        setIsSubmitting(true);
+        setErrorMsg(null);
+        await authenticateWithGoogleCredential(credential);
+        onCloseRef.current();
+      } catch (err: unknown) {
+        if (!cancelled) {
+          setErrorMsg(err instanceof Error ? err.message : 'Falha na autenticação Google.');
+        }
+      } finally {
+        if (!cancelled) {
+          setIsSubmitting(false);
+        }
+      }
+    };
+    activeGsiCredentialCallback = handleCredential;
+
     const initGsi = () => {
       if (cancelled || !window.google?.accounts?.id || !gsiContainerRef.current) return;
       gsiContainerRef.current.replaceChildren();
-      window.google.accounts.id.initialize({
-        client_id: googleClientId,
-        callback: async (response) => {
-          if (!response.credential) return;
-          try {
-            setIsSubmitting(true);
-            setErrorMsg(null);
-            await authenticateWithGoogleCredential(response.credential);
-            onClose();
-          } catch (err: unknown) {
-            setErrorMsg(err instanceof Error ? err.message : 'Falha na autenticação Google.');
-          } finally {
-            setIsSubmitting(false);
-          }
-        },
-      });
+      if (initializedGsiClientId !== googleClientId) {
+        window.google.accounts.id.initialize({
+          client_id: googleClientId,
+          callback: (response) => {
+            if (response.credential && activeGsiCredentialCallback) {
+              void activeGsiCredentialCallback(response.credential);
+            }
+          },
+        });
+        initializedGsiClientId = googleClientId;
+      }
       window.google.accounts.id.renderButton(gsiContainerRef.current, {
         theme: 'filled_black',
         size: 'large',
@@ -133,12 +153,18 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
         initGsi();
         return () => {
           cancelled = true;
+          if (activeGsiCredentialCallback === handleCredential) {
+            activeGsiCredentialCallback = null;
+          }
         };
       }
       existing.addEventListener('load', initGsi);
       existing.addEventListener('error', handleScriptError);
       return () => {
         cancelled = true;
+        if (activeGsiCredentialCallback === handleCredential) {
+          activeGsiCredentialCallback = null;
+        }
         existing.removeEventListener('load', initGsi);
         existing.removeEventListener('error', handleScriptError);
       };
@@ -154,10 +180,13 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
     document.head.appendChild(script);
     return () => {
       cancelled = true;
+      if (activeGsiCredentialCallback === handleCredential) {
+        activeGsiCredentialCallback = null;
+      }
       script.removeEventListener('load', initGsi);
       script.removeEventListener('error', handleScriptError);
     };
-  }, [isOpen, googleClientId, onClose]);
+  }, [isOpen, googleClientId]);
 
   const handleUseGuestWorkspace = () => {
     if (session.isGoogleAuthenticated) {
