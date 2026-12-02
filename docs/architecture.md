@@ -68,7 +68,7 @@ sequenceDiagram
 
     User->>SPA: Sign in (Google GSI) or continue as isolated guest
     SPA->>API: POST /api/auth/google (ID Token)
-    API-->>SPA: Set-Cookie mytts_session (HttpOnly HMAC-SHA256)
+    API-->>SPA: Set-Cookie __session (HttpOnly HMAC-SHA256, Firebase Hosting CDN passthrough)
 
     alt Expressive TTS Synthesis
         User->>SPA: Play card, narration, or debate turn

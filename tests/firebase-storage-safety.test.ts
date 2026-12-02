@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
 import type { Firestore } from '@google-cloud/firestore';
+import { SESSION_COOKIE_NAME } from '../src/server/authSession.ts';
 import {
   createFirestoreFlashcardAdapter,
   MAX_FIRESTORE_CARDS_DOC_BYTES,
@@ -191,5 +192,10 @@ test('Firebase storage, rules, and hosting safety boundaries', async () => {
     fs.existsSync(path.resolve(process.cwd(), 'firebase-config.json')),
     false,
     'Dead firebase-config.json must be removed'
+  );
+  assert.equal(
+    SESSION_COOKIE_NAME,
+    '__session',
+    'Firebase Hosting rewrites only forward the __session cookie to Cloud Run'
   );
 });

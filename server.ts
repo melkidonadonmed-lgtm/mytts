@@ -27,6 +27,15 @@ if (!process.env.GEMINI_API_KEY || process.env.GEMINI_API_KEY.trim() === '') {
   );
 }
 
+if (
+  (process.env.NODE_ENV === 'production' || Boolean(process.env.K_SERVICE)) &&
+  (!process.env.AUTH_SESSION_SECRET || process.env.AUTH_SESSION_SECRET.trim() === '')
+) {
+  console.warn(
+    '[BOOT] WARN: AUTH_SESSION_SECRET ausente em produção. Cookies de sessão serão invalidados ao reiniciar ou escalar instâncias.'
+  );
+}
+
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 

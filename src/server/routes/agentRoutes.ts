@@ -51,6 +51,8 @@ export function createAgentRouter(): Router {
   const router = Router();
 
   router.post('/api/live/ticket', (req, res) => {
+    res.setHeader('Cache-Control', 'private, no-store, no-cache, must-revalidate');
+    res.setHeader('Pragma', 'no-cache');
     const identity = resolveRequestUserId(req);
     if (!identity.ok) {
       return res.status(identity.status).json({ success: false, error: identity.error });

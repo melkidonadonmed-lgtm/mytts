@@ -174,6 +174,7 @@ export async function refreshSessionFromServer(): Promise<GoogleUserSession> {
     const resp = await fetch('/api/auth/me', {
       method: 'GET',
       credentials: 'include',
+      cache: 'no-store',
     });
     if (!resp.ok) {
       return getActiveSession();
@@ -183,6 +184,18 @@ export async function refreshSessionFromServer(): Promise<GoogleUserSession> {
       user?: GoogleUserSession | null;
     };
     if (data.authenticated && data.user && typeof data.user.uid === 'string') {
+      const current = getActiveSession();
+      if (
+        current.isGoogleAuthenticated &&
+        current.uid === data.user.uid &&
+        current.name === data.user.name &&
+        current.email === data.user.email &&
+        (current.picture || '') === (data.user.picture || '')
+      ) {
+        writeStorage(SESSION_STORAGE_KEY, JSON.stringify(data.user));
+        writeStorage(LEGACY_USER_ID_KEY, data.user.uid);
+        return current;
+      }
       return setActiveSession(data.user);
     }
     const current = getActiveSession();
@@ -219,6 +232,7 @@ export async function fetchGoogleAuthConfig(): Promise<{ googleClientId?: string
   try {
     const resp = await fetch('/api/auth/config', {
       credentials: 'include',
+      cache: 'no-store',
     });
     if (!resp.ok) return null;
     return (await resp.json()) as { googleClientId?: string };

@@ -54,7 +54,7 @@ Global transport & security boundaries:
 
 ### 3.5. Zero-Trust Auth, Persistence & Health (`src/server/routes/storageRoutes.ts`, `server.ts`)
 
-- `GET /api/auth/config`, `GET /api/auth/me`, `POST /api/auth/google`, `POST /api/auth/logout`: Google Identity Services configuration, fail-closed `verifyIdToken`, and signed `HttpOnly` `mytts_session` cookie lifecycle.
+- `GET /api/auth/config`, `GET /api/auth/me`, `POST /api/auth/google`, `POST /api/auth/logout`: Google Identity Services configuration, fail-closed `verifyIdToken`, and signed `HttpOnly` `__session` cookie lifecycle (preserved across Firebase Hosting CDN rewrites, with `private, no-store` cache headers).
 - `GET /api/chunks`, `DELETE /api/chunks/:id`: User-scoped FastChunks storage (`fastchunks_chunks` / `.data/chunks.json`).
 - `GET /api/conversations`, `POST /api/conversations`, `DELETE /api/conversations/:id`, `DELETE /api/conversations`: User-scoped conversation history (`mytts_conversations` / `.data/conversations.json`).
 - `GET /api/flashcards`, `POST /api/flashcards`, `DELETE /api/flashcards/:id`, `DELETE /api/flashcards`: User-scoped flashcard persistence (`mytts_flashcards` / `.data/flashcards.json`).

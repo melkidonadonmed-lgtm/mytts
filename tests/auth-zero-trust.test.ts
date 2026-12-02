@@ -2,9 +2,11 @@ import assert from 'assert';
 import express from 'express';
 import type { AddressInfo } from 'net';
 import {
+  LEGACY_SESSION_COOKIE_NAME,
   SESSION_COOKIE_NAME,
   deriveCanonicalGoogleUid,
   resolveRequestUserId,
+  setSessionCookie,
   signLiveTicket,
   signSessionToken,
   verifyGoogleIdToken,
@@ -310,6 +312,137 @@ async function runSuite(): Promise<void> {
         } else {
           process.env.GOOGLE_CLIENT_ID = savedCid;
         }
+      }
+    });
+
+    test('11. Session cookie uses Firebase Hosting __session with private no-store headers and dual clear on logout', async () => {
+      assert.strictEqual(SESSION_COOKIE_NAME, '__session');
+      assert.strictEqual(LEGACY_SESSION_COOKIE_NAME, 'mytts_session');
+
+      const meResp = await fetch(`${baseUrl}/api/auth/me`);
+      assert.strictEqual(meResp.status, 200);
+      const meCache = meResp.headers.get('cache-control') || '';
+      assert.ok(meCache.includes('private'), `Expected private Cache-Control on /api/auth/me, got: ${meCache}`);
+      assert.ok(meCache.includes('no-store'), `Expected no-store Cache-Control on /api/auth/me, got: ${meCache}`);
+
+      const logoutResp = await fetch(`${baseUrl}/api/auth/logout`, { method: 'POST' });
+      assert.strictEqual(logoutResp.status, 200);
+      const logoutCache = logoutResp.headers.get('cache-control') || '';
+      assert.ok(logoutCache.includes('private') && logoutCache.includes('no-store'));
+
+      const setCookies =
+        typeof logoutResp.headers.getSetCookie === 'function'
+          ? logoutResp.headers.getSetCookie()
+          : [logoutResp.headers.get('set-cookie') || ''];
+      assert.ok(
+        setCookies.some((c) => c.startsWith(`${SESSION_COOKIE_NAME}=`) && c.includes('Max-Age=0')),
+        'Logout must clear __session cookie with Max-Age=0'
+      );
+      assert.ok(
+        setCookies.some((c) => c.startsWith(`${LEGACY_SESSION_COOKIE_NAME}=`) && c.includes('Max-Age=0')),
+        'Logout must clear legacy mytts_session cookie with Max-Age=0'
+      );
+    });
+
+    test('12. Legacy mytts_session upgrades transparently to __session while tampered __session fails closed', async () => {
+      const legacyUser: GoogleUserSession = {
+        uid: 'google_legacy_user_gmail_com',
+        name: 'Legacy User',
+        email: 'legacy.user@gmail.com',
+        isGoogleAuthenticated: true,
+      };
+      const validToken = signSessionToken(legacyUser);
+
+      const upgradeResp = await fetch(`${baseUrl}/api/auth/me`, {
+        headers: { Cookie: `${LEGACY_SESSION_COOKIE_NAME}=${validToken}` },
+      });
+      assert.strictEqual(upgradeResp.status, 200);
+      const upgradeBody = (await upgradeResp.json()) as { authenticated: boolean; user?: GoogleUserSession };
+      assert.strictEqual(upgradeBody.authenticated, true);
+      assert.strictEqual(upgradeBody.user?.uid, legacyUser.uid);
+
+      const upgradeCookies =
+        typeof upgradeResp.headers.getSetCookie === 'function'
+          ? upgradeResp.headers.getSetCookie()
+          : [upgradeResp.headers.get('set-cookie') || ''];
+      assert.ok(
+        upgradeCookies.some((c) => c.startsWith(`${SESSION_COOKIE_NAME}=${validToken}`)),
+        'GET /api/auth/me must migrate legacy mytts_session to __session'
+      );
+      assert.ok(
+        upgradeCookies.some((c) => c.startsWith(`${LEGACY_SESSION_COOKIE_NAME}=;`) && c.includes('Max-Age=0')),
+        'GET /api/auth/me must expire legacy mytts_session after upgrading to __session'
+      );
+
+      const [payloadPart, sigPart] = validToken.split('.');
+      const tamperedPrimary = `${payloadPart}.${sigPart.slice(0, -2)}ZZ`;
+
+      const failClosedMe = await fetch(`${baseUrl}/api/auth/me`, {
+        headers: {
+          Cookie: `${SESSION_COOKIE_NAME}=${tamperedPrimary}; ${LEGACY_SESSION_COOKIE_NAME}=${validToken}`,
+        },
+      });
+      assert.strictEqual(failClosedMe.status, 200);
+      const failClosedData = (await failClosedMe.json()) as { authenticated: boolean; user: unknown };
+      assert.strictEqual(failClosedData.authenticated, false, 'Tampered __session must not fall back to legacy cookie');
+      assert.strictEqual(failClosedData.user, null);
+
+      const failClosedChunks = await fetch(`${baseUrl}/api/chunks`, {
+        headers: {
+          Cookie: `${SESSION_COOKIE_NAME}=${tamperedPrimary}; ${LEGACY_SESSION_COOKIE_NAME}=${validToken}`,
+          'X-User-Id': legacyUser.uid,
+        },
+      });
+      assert.strictEqual(failClosedChunks.status, 401, 'Tampered __session + google_* header must return 401');
+    });
+
+    test('13. setSessionCookie derives Secure flag from HTTPS proxy headers and avoids Secure on local HTTP', () => {
+      const user: GoogleUserSession = {
+        uid: 'google_secure_flag_tester',
+        name: 'Secure Tester',
+        email: 'secure.tester@gmail.com',
+        isGoogleAuthenticated: true,
+      };
+      const prevNodeEnv = process.env.NODE_ENV;
+      const prevKService = process.env.K_SERVICE;
+      try {
+        delete process.env.K_SERVICE;
+        process.env.NODE_ENV = 'production';
+
+        const httpsCookies: string[] = [];
+        const httpsRes = {
+          append: (name: string, value: string) => {
+            if (name.toLowerCase() === 'set-cookie') httpsCookies.push(value);
+          },
+        } as unknown as express.Response;
+        setSessionCookie(httpsRes, user, {
+          secure: false,
+          headers: { 'x-forwarded-proto': 'https', host: 'mytts.web.app' },
+        });
+        assert.ok(
+          httpsCookies.some((c) => c.startsWith(`${SESSION_COOKIE_NAME}=`) && c.includes('; Secure')),
+          'HTTPS forwarded requests must set ; Secure on __session'
+        );
+
+        const localHttpCookies: string[] = [];
+        const localHttpRes = {
+          append: (name: string, value: string) => {
+            if (name.toLowerCase() === 'set-cookie') localHttpCookies.push(value);
+          },
+        } as unknown as express.Response;
+        setSessionCookie(localHttpRes, user, {
+          secure: false,
+          headers: { host: '127.0.0.1:3002' },
+        });
+        assert.ok(
+          localHttpCookies.some((c) => c.startsWith(`${SESSION_COOKIE_NAME}=`) && !c.includes('; Secure')),
+          'Local HTTP host must omit ; Secure when K_SERVICE is unset'
+        );
+      } finally {
+        if (prevNodeEnv === undefined) delete process.env.NODE_ENV;
+        else process.env.NODE_ENV = prevNodeEnv;
+        if (prevKService === undefined) delete process.env.K_SERVICE;
+        else process.env.K_SERVICE = prevKService;
       }
     });
 

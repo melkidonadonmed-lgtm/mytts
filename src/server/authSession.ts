@@ -8,7 +8,8 @@ import { OAuth2Client } from 'google-auth-library';
 import type { GoogleUserSession } from '../types/polyglot';
 import { sanitizeUserId, USER_ID_PATTERN } from './audioContainer';
 
-export const SESSION_COOKIE_NAME = 'mytts_session';
+export const SESSION_COOKIE_NAME = '__session';
+export const LEGACY_SESSION_COOKIE_NAME = 'mytts_session';
 const SESSION_MAX_AGE_SEC = 7 * 24 * 60 * 60;
 const GOOGLE_AUTH_REQUIRED_ERROR = 'Sessão Google autenticada obrigatória.';
 
@@ -181,33 +182,86 @@ function parseCookieHeader(cookieHeader: string | undefined): Record<string, str
     if (eqIndex <= 0) continue;
     const key = part.slice(0, eqIndex).trim();
     const val = part.slice(eqIndex + 1).trim();
-    if (key) {
+    if (key && !(key in result)) {
       result[key] = val;
     }
   }
   return result;
 }
 
+function isLocalHttpHost(hostHeader: string | undefined): boolean {
+  if (!hostHeader) return false;
+  const host = hostHeader.split(',')[0].trim().toLowerCase();
+  const hostname = host.startsWith('[')
+    ? host.slice(0, host.indexOf(']') + 1)
+    : host.split(':')[0];
+  return (
+    hostname === 'localhost' ||
+    hostname === '127.0.0.1' ||
+    hostname === '0.0.0.0' ||
+    hostname === '[::1]'
+  );
+}
+
+export function shouldUseSecureCookie(req?: Pick<Request, 'secure' | 'headers'>): boolean {
+  if (Boolean(process.env.K_SERVICE)) {
+    return true;
+  }
+  if (req) {
+    const rawForwardedProto = req.headers['x-forwarded-proto'];
+    const forwardedProto =
+      typeof rawForwardedProto === 'string'
+        ? rawForwardedProto.split(',')[0].trim().toLowerCase()
+        : '';
+    if (req.secure || forwardedProto === 'https') {
+      return true;
+    }
+    const hostHeader = typeof req.headers.host === 'string' ? req.headers.host : undefined;
+    if (isLocalHttpHost(hostHeader)) {
+      return false;
+    }
+  }
+  return process.env.NODE_ENV === 'production';
+}
+
+export function hasPrimarySessionCookie(req: Pick<Request, 'headers'>): boolean {
+  const cookieHeader = typeof req.headers.cookie === 'string' ? req.headers.cookie : undefined;
+  const cookies = parseCookieHeader(cookieHeader);
+  return cookies[SESSION_COOKIE_NAME] !== undefined;
+}
+
 export function getVerifiedSessionFromRequest(req: Pick<Request, 'headers'>): GoogleUserSession | null {
   const cookieHeader = typeof req.headers.cookie === 'string' ? req.headers.cookie : undefined;
   const cookies = parseCookieHeader(cookieHeader);
-  return verifySessionToken(cookies[SESSION_COOKIE_NAME]);
+  if (cookies[SESSION_COOKIE_NAME] !== undefined) {
+    return verifySessionToken(cookies[SESSION_COOKIE_NAME]);
+  }
+  return verifySessionToken(cookies[LEGACY_SESSION_COOKIE_NAME]);
 }
 
-export function setSessionCookie(res: Response, user: GoogleUserSession): string {
+export function setSessionCookie(
+  res: Response,
+  user: GoogleUserSession,
+  req?: Pick<Request, 'secure' | 'headers'>
+): string {
   const token = signSessionToken(user);
-  const isProd = process.env.NODE_ENV === 'production';
-  const secureFlag = isProd ? '; Secure' : '';
-  const cookieValue = `${SESSION_COOKIE_NAME}=${token}; HttpOnly; SameSite=Lax; Path=/; Max-Age=${SESSION_MAX_AGE_SEC}${secureFlag}`;
-  res.append('Set-Cookie', cookieValue);
+  const secureFlag = shouldUseSecureCookie(req) ? '; Secure' : '';
+  const primaryCookie = `${SESSION_COOKIE_NAME}=${token}; HttpOnly; SameSite=Lax; Path=/; Max-Age=${SESSION_MAX_AGE_SEC}${secureFlag}`;
+  const clearLegacyCookie = `${LEGACY_SESSION_COOKIE_NAME}=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0${secureFlag}`;
+  res.append('Set-Cookie', primaryCookie);
+  res.append('Set-Cookie', clearLegacyCookie);
   return token;
 }
 
-export function clearSessionCookie(res: Response): void {
-  const isProd = process.env.NODE_ENV === 'production';
-  const secureFlag = isProd ? '; Secure' : '';
-  const cookieValue = `${SESSION_COOKIE_NAME}=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0${secureFlag}`;
-  res.append('Set-Cookie', cookieValue);
+export function clearSessionCookie(
+  res: Response,
+  req?: Pick<Request, 'secure' | 'headers'>
+): void {
+  const secureFlag = shouldUseSecureCookie(req) ? '; Secure' : '';
+  const clearPrimary = `${SESSION_COOKIE_NAME}=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0${secureFlag}`;
+  const clearLegacy = `${LEGACY_SESSION_COOKIE_NAME}=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0${secureFlag}`;
+  res.append('Set-Cookie', clearPrimary);
+  res.append('Set-Cookie', clearLegacy);
 }
 
 export interface LiveTicketPayload {

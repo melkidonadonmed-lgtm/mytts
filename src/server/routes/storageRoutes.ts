@@ -1,4 +1,4 @@
-import { Router } from 'express';
+import { Router, type Response } from 'express';
 import { chunkStorage } from '../../services/chunkStorage';
 import { getConversationStorage } from '../../services/conversationStorage';
 import { getFlashcardStorage } from '../../services/flashcardStorage';
@@ -11,6 +11,7 @@ import {
   clearSessionCookie,
   getValidatedGoogleClientId,
   getVerifiedSessionFromRequest,
+  hasPrimarySessionCookie,
   resolveRequestUserId,
   setSessionCookie,
   verifyGoogleIdToken,
@@ -20,10 +21,16 @@ import { ROUTE_ALLOWED_KEYS, validateStrictPayload } from '../validators';
 const conversationStorage = getConversationStorage();
 const flashcardStorage = getFlashcardStorage();
 
+function setNoStoreHeaders(res: Response): void {
+  res.setHeader('Cache-Control', 'private, no-store, no-cache, must-revalidate');
+  res.setHeader('Pragma', 'no-cache');
+}
+
 export function createStorageRouter(): Router {
   const router = Router();
 
   router.get('/api/chunks', async (req, res) => {
+    setNoStoreHeaders(res);
     try {
       const identity = resolveRequestUserId(req);
       if (!identity.ok) {
@@ -59,6 +66,7 @@ export function createStorageRouter(): Router {
   });
 
   router.get('/api/auth/config', (_req, res) => {
+    setNoStoreHeaders(res);
     res.json({
       googleClientId: getValidatedGoogleClientId(),
       projectId: process.env.GCP_PROJECT_ID || 'agent-md-506215',
@@ -67,8 +75,12 @@ export function createStorageRouter(): Router {
   });
 
   router.get('/api/auth/me', (req, res) => {
+    setNoStoreHeaders(res);
     const session = getVerifiedSessionFromRequest(req);
     if (session) {
+      if (!hasPrimarySessionCookie(req)) {
+        setSessionCookie(res, session, req);
+      }
       return res.json({
         success: true,
         authenticated: true,
@@ -82,12 +94,14 @@ export function createStorageRouter(): Router {
     });
   });
 
-  router.post('/api/auth/logout', (_req, res) => {
-    clearSessionCookie(res);
+  router.post('/api/auth/logout', (req, res) => {
+    setNoStoreHeaders(res);
+    clearSessionCookie(res, req);
     return res.json({ success: true });
   });
 
   router.post('/api/auth/google', async (req, res) => {
+    setNoStoreHeaders(res);
     try {
       const check = validateStrictPayload<{
         credential?: unknown;
@@ -106,7 +120,7 @@ export function createStorageRouter(): Router {
         return res.status(verified.status).json({ error: verified.error });
       }
 
-      setSessionCookie(res, verified.user);
+      setSessionCookie(res, verified.user, req);
       return res.json({ success: true, user: verified.user });
     } catch (error: unknown) {
       return res.status(500).json({
@@ -116,6 +130,7 @@ export function createStorageRouter(): Router {
   });
 
   router.get('/api/conversations', async (req, res) => {
+    setNoStoreHeaders(res);
     try {
       const identity = resolveRequestUserId(req);
       if (!identity.ok) {
@@ -214,6 +229,7 @@ export function createStorageRouter(): Router {
   });
 
   router.get('/api/flashcards', async (req, res) => {
+    setNoStoreHeaders(res);
     try {
       const identity = resolveRequestUserId(req);
       if (!identity.ok) {
