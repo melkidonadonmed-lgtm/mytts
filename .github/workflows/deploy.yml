@@ -75,7 +75,7 @@ jobs:
           AUTH_SESSION_SECRET: ${{ secrets.AUTH_SESSION_SECRET }}
           CLOUD_RUN_WS_ORIGIN: ${{ secrets.CLOUD_RUN_WS_ORIGIN }}
         run: |
-          ENV_VARS="NODE_ENV=production,GCP_PROJECT_ID=${{ env.PROJECT_ID }},GOOGLE_CLOUD_LOCATION=global,VERTEX_LIVE_AGENT_LOCATION=us-central1"
+          ENV_VARS="NODE_ENV=production,GCP_PROJECT_ID=${{ env.PROJECT_ID }},FIRESTORE_DATABASE_ID=mytts,GOOGLE_CLOUD_LOCATION=global,VERTEX_LIVE_AGENT_LOCATION=us-central1"
           if [ -n "$GEMINI_API_KEY" ]; then
             ENV_VARS="${ENV_VARS},GEMINI_API_KEY=${GEMINI_API_KEY}"
           fi

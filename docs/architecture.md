@@ -113,9 +113,9 @@ The following table records the foundational architecture decisions governing My
 
 ## Persistent Data and Recovery
 
-- **Owners and Storage:** Repository owner (`melki`) operates Cloud Firestore database `(default)` in GCP project `agent-md-506215` (`southamerica-east1`) holding collections `fastchunks_chunks`, `mytts_conversations`, and `mytts_flashcards`. Local dev fallback stores non-production JSON in git-ignored `.data/*.json`.
+- **Owners and Storage:** Repository owner (`melki`) operates the dedicated named Cloud Firestore database `mytts` (`STANDARD`, `FIRESTORE_NATIVE`, `DELETE_PROTECTION_ENABLED`) in GCP project `agent-md-506215` (`southamerica-east1`, isolated from `(default)` / `PCM`), holding server-only collections (`fastchunks_chunks`, `mytts_conversations`, `mytts_flashcards`) with atomic transaction writes and `<= 900 KB` doc-size guards (`flashcardStorage.ts`). Client SDK access to `mytts` is strictly denied via pure default-deny `firestore.rules` (`allow read, write: if false;`). Local dev fallback stores non-production JSON in git-ignored `.data/*.json`.
 - **Scope and Exclusions:** Persistent user records (chunks, conversation transcripts, SRS flashcards) live in Firestore; synthesized WAV audio is ephemeral/cached in memory only and excluded from durable storage. Secrets live exclusively in `.env` (local) or Cloud Run environment/Secret Manager (production).
-- **Backup Policy & Classification:** User study content is personal non-clinical application data (zero medical PII). Flashcards and conversations support user-initiated JSON/CSV/Markdown export directly from the UI; automated scheduled Cloud Firestore PITR/export schedules are not yet provisioned (`Status: Pending`).
+- **Backup Policy & Classification:** User study content is personal non-clinical application data (zero medical PII). Flashcards and conversations support user-initiated JSON/CSV/Markdown export directly from the UI; Firestore Point-in-Time Recovery (PITR) is currently `POINT_IN_TIME_RECOVERY_DISABLED` (`3600s` version retention, budgeted separately).
 - **Recovery Objectives & Isolated Restoration:** Formal RPO/RTO targets and an isolated Firestore restore drill have not yet been executed (`Status: Not yet verified`). Never run destructive writes against production collections without an isolated export first.
 
 ## Task-Scoped Rollback

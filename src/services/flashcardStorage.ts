@@ -1,6 +1,6 @@
 /**
  * Persistência Dual de Flashcards (Firestore mytts_flashcards em southamerica-east1 + Fallback Local .data/flashcards.json).
- * Isolado por userId (X-User-Id sanitizado) com limite defensivo de até 500 cards por usuário.
+ * Isolado por userId com transações atômicas na nuvem e teto defensivo (<= 500 cards e <= 900 KB/doc).
  */
 import fs from 'fs';
 import path from 'path';
@@ -18,7 +18,8 @@ export interface FlashcardStorageAdapter {
 
 const DATA_DIR = path.join(process.cwd(), '.data');
 const LOCAL_FLASHCARDS_FILE = path.join(DATA_DIR, 'flashcards.json');
-const MAX_FLASHCARDS_PER_USER = 500;
+export const MAX_FLASHCARDS_PER_USER = 500;
+export const MAX_FIRESTORE_CARDS_DOC_BYTES = 900 * 1024;
 
 function sanitizeFlashcardItem(raw: Partial<FlashcardItem>, fallbackIndex = 0): FlashcardItem | null {
   const front = String(raw.front || raw.chunkText || '').trim().slice(0, 600);
@@ -62,6 +63,42 @@ function sanitizeFlashcardItem(raw: Partial<FlashcardItem>, fallbackIndex = 0): 
   };
 }
 
+export function mergeFlashcardLists(
+  existing: FlashcardItem[],
+  incoming: FlashcardItem[],
+  maxBytes = MAX_FIRESTORE_CARDS_DOC_BYTES
+): FlashcardItem[] {
+  const byId = new Map<string, FlashcardItem>();
+  for (const item of existing) {
+    if (item && typeof item.id === 'string' && item.id) {
+      byId.set(item.id, item);
+    }
+  }
+
+  incoming.forEach((rawCard, idx) => {
+    const clean = sanitizeFlashcardItem(rawCard, idx);
+    if (clean) {
+      byId.set(clean.id, clean);
+    }
+  });
+
+  const sorted = Array.from(byId.values())
+    .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0))
+    .slice(0, MAX_FLASHCARDS_PER_USER);
+
+  const bounded: FlashcardItem[] = [];
+  let bytesUsed = 256;
+  for (const card of sorted) {
+    const cardBytes = Buffer.byteLength(JSON.stringify(card), 'utf8') + 2;
+    if (bounded.length > 0 && bytesUsed + cardBytes > maxBytes) {
+      break;
+    }
+    bounded.push(card);
+    bytesUsed += cardBytes;
+  }
+  return bounded;
+}
+
 class LocalFlashcardAdapter implements FlashcardStorageAdapter {
   readonly mode = 'local' as const;
 
@@ -101,6 +138,12 @@ class LocalFlashcardAdapter implements FlashcardStorageAdapter {
     }
   }
 
+  async replaceUserCards(userId: string, cards: FlashcardItem[]): Promise<void> {
+    const store = this.readAll();
+    store[userId] = cards;
+    this.writeAll(store);
+  }
+
   async listByUser(userId: string): Promise<FlashcardItem[]> {
     const store = this.readAll();
     const list = Array.isArray(store[userId]) ? store[userId] : [];
@@ -109,22 +152,8 @@ class LocalFlashcardAdapter implements FlashcardStorageAdapter {
 
   async upsertMany(userId: string, cards: FlashcardItem[]): Promise<FlashcardItem[]> {
     const store = this.readAll();
-    const list = Array.isArray(store[userId]) ? [...store[userId]] : [];
-    const byId = new Map<string, FlashcardItem>();
-    for (const item of list) {
-      byId.set(item.id, item);
-    }
-
-    cards.forEach((rawCard, idx) => {
-      const clean = sanitizeFlashcardItem(rawCard, idx);
-      if (!clean) return;
-      byId.set(clean.id, clean);
-    });
-
-    const merged = Array.from(byId.values())
-      .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0))
-      .slice(0, MAX_FLASHCARDS_PER_USER);
-
+    const existing = Array.isArray(store[userId]) ? store[userId] : [];
+    const merged = mergeFlashcardLists(existing, cards);
     store[userId] = merged;
     this.writeAll(store);
     return merged;
@@ -149,18 +178,33 @@ class LocalFlashcardAdapter implements FlashcardStorageAdapter {
   }
 }
 
+type FlashcardFallbackStore = FlashcardStorageAdapter & {
+  replaceUserCards?: (userId: string, cards: FlashcardItem[]) => Promise<void>;
+};
+
 class FirestoreFlashcardAdapter implements FlashcardStorageAdapter {
   readonly mode = 'firestore' as const;
   private db: Firestore;
   private collectionName = 'mytts_flashcards';
-  private fallback = new LocalFlashcardAdapter();
+  private fallback: FlashcardFallbackStore;
 
-  constructor(db: Firestore) {
+  constructor(db: Firestore, fallback: FlashcardFallbackStore = new LocalFlashcardAdapter()) {
     this.db = db;
+    this.fallback = fallback;
   }
 
   private docId(userId: string): string {
     return userId.replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 64);
+  }
+
+  private async syncFallbackCache(userId: string, cards: FlashcardItem[]): Promise<void> {
+    try {
+      if (this.fallback.replaceUserCards) {
+        await this.fallback.replaceUserCards(userId, cards);
+      }
+    } catch {
+      // local cache sync is best-effort on stateless containers
+    }
   }
 
   async listByUser(userId: string): Promise<FlashcardItem[]> {
@@ -180,46 +224,69 @@ class FirestoreFlashcardAdapter implements FlashcardStorageAdapter {
   }
 
   async upsertMany(userId: string, cards: FlashcardItem[]): Promise<FlashcardItem[]> {
-    const merged = await this.fallback.upsertMany(userId, cards);
+    const docRef = this.db.collection(this.collectionName).doc(this.docId(userId));
     try {
-      await this.db
-        .collection(this.collectionName)
-        .doc(this.docId(userId))
-        .set({ userId, updatedAt: new Date().toISOString(), cards: merged }, { merge: true });
+      const merged = await this.db.runTransaction(async (tx) => {
+        const snap = await tx.get(docRef);
+        const data = snap.exists ? (snap.data() as { cards?: FlashcardItem[] } | undefined) : undefined;
+        const existing = data && Array.isArray(data.cards) ? data.cards : [];
+        const next = mergeFlashcardLists(existing, cards);
+        tx.set(docRef, { userId, updatedAt: new Date().toISOString(), cards: next });
+        return next;
+      });
+      await this.syncFallbackCache(userId, merged);
+      return merged;
     } catch {
-      // mantém fallback local sincronizado
+      return this.fallback.upsertMany(userId, cards);
     }
-    return merged;
   }
 
   async remove(userId: string, cardId: string): Promise<boolean> {
-    const current = await this.listByUser(userId);
-    const next = current.filter((c) => c.id !== cardId);
-    if (next.length === current.length) return false;
-    await this.fallback.remove(userId, cardId);
+    const docRef = this.db.collection(this.collectionName).doc(this.docId(userId));
     try {
-      await this.db
-        .collection(this.collectionName)
-        .doc(this.docId(userId))
-        .set({ userId, updatedAt: new Date().toISOString(), cards: next }, { merge: true });
+      const result = await this.db.runTransaction(async (tx) => {
+        const snap = await tx.get(docRef);
+        const data = snap.exists ? (snap.data() as { cards?: FlashcardItem[] } | undefined) : undefined;
+        const existing = data && Array.isArray(data.cards) ? data.cards : [];
+        const next = existing.filter((c) => c.id !== cardId);
+        if (next.length === existing.length) {
+          return { removed: false, next: existing };
+        }
+        tx.set(docRef, { userId, updatedAt: new Date().toISOString(), cards: next });
+        return { removed: true, next };
+      });
+      if (result.removed) {
+        await this.syncFallbackCache(userId, result.next);
+      }
+      return result.removed;
     } catch {
-      // ignore
+      return this.fallback.remove(userId, cardId);
     }
-    return true;
   }
 
   async clearByUser(userId: string): Promise<number> {
-    const count = await this.fallback.clearByUser(userId);
+    const docRef = this.db.collection(this.collectionName).doc(this.docId(userId));
     try {
-      await this.db
-        .collection(this.collectionName)
-        .doc(this.docId(userId))
-        .set({ userId, updatedAt: new Date().toISOString(), cards: [] }, { merge: true });
+      const clearedCount = await this.db.runTransaction(async (tx) => {
+        const snap = await tx.get(docRef);
+        const data = snap.exists ? (snap.data() as { cards?: FlashcardItem[] } | undefined) : undefined;
+        const existing = data && Array.isArray(data.cards) ? data.cards : [];
+        tx.set(docRef, { userId, updatedAt: new Date().toISOString(), cards: [] });
+        return existing.length;
+      });
+      await this.syncFallbackCache(userId, []);
+      return clearedCount;
     } catch {
-      // ignore
+      return this.fallback.clearByUser(userId);
     }
-    return count;
   }
+}
+
+export function createFirestoreFlashcardAdapter(
+  db: Firestore,
+  fallback?: FlashcardFallbackStore
+): FlashcardStorageAdapter {
+  return new FirestoreFlashcardAdapter(db, fallback);
 }
 
 let cachedFlashcardAdapter: FlashcardStorageAdapter | null = null;
@@ -228,14 +295,14 @@ export function getFlashcardStorage(): FlashcardStorageAdapter {
   if (cachedFlashcardAdapter) return cachedFlashcardAdapter;
 
   const isCloudRun = Boolean(process.env.K_SERVICE);
-  const hasExplicitCreds = Boolean(process.env.GOOGLE_APPLICATION_CREDENTIALS);
+  const hasExplicitCreds = Boolean(process.env.GOOGLE_APPLICATION_CREDENTIALS || process.env.USE_FIRESTORE === 'true');
   const projectId = process.env.GCP_PROJECT_ID || process.env.GOOGLE_CLOUD_PROJECT || 'agent-md-506215';
 
   if ((isCloudRun || hasExplicitCreds) && projectId) {
     try {
       const db = new Firestore({
         projectId,
-        databaseId: process.env.FIRESTORE_DATABASE_ID || '(default)',
+        databaseId: process.env.FIRESTORE_DATABASE_ID || 'mytts',
       });
       cachedFlashcardAdapter = new FirestoreFlashcardAdapter(db);
       return cachedFlashcardAdapter;

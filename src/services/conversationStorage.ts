@@ -212,14 +212,14 @@ export function getConversationStorage(): ConversationStorageAdapter {
   if (cachedAdapter) return cachedAdapter;
 
   const isCloudRun = Boolean(process.env.K_SERVICE);
-  const hasExplicitCreds = Boolean(process.env.GOOGLE_APPLICATION_CREDENTIALS);
+  const hasExplicitCreds = Boolean(process.env.GOOGLE_APPLICATION_CREDENTIALS || process.env.USE_FIRESTORE === 'true');
   const projectId = process.env.GCP_PROJECT_ID || process.env.GOOGLE_CLOUD_PROJECT || 'agent-md-506215';
 
   if ((isCloudRun || hasExplicitCreds) && projectId) {
     try {
       const db = new Firestore({
         projectId,
-        databaseId: process.env.FIRESTORE_DATABASE_ID || '(default)',
+        databaseId: process.env.FIRESTORE_DATABASE_ID || 'mytts',
       });
       cachedAdapter = new FirestoreConversationAdapter(db);
       return cachedAdapter;

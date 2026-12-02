@@ -119,7 +119,7 @@ class FirestoreAdapter implements IChunkStorage {
   constructor(projectId?: string) {
     this.db = new Firestore({
       projectId: projectId || process.env.GCP_PROJECT_ID || process.env.GOOGLE_CLOUD_PROJECT || undefined,
-      databaseId: process.env.FIRESTORE_DATABASE_ID || undefined,
+      databaseId: process.env.FIRESTORE_DATABASE_ID || 'mytts',
     });
   }
 
@@ -182,7 +182,7 @@ class ChunkStorageManager implements IChunkStorage {
     const hasGcpCreds = Boolean(
       process.env.GOOGLE_APPLICATION_CREDENTIALS ||
       process.env.K_SERVICE || // Cloud Run standard env var
-      process.env.GCP_PROJECT_ID
+      process.env.USE_FIRESTORE === 'true'
     );
 
     if (hasGcpCreds) {
