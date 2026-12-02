@@ -1,112 +1,90 @@
-# MyTTS Studio (Speechify & ElevenLabs Inspired)
+# MyTTS Studio
 
-Estúdio de voz neural de altíssima fidelidade e usabilidade imediata baseado na **Gemini 3.8 Flash TTS**, **Gemini 3.8 Flash** e **Gemini Live API**.
+Estúdio de voz neural, tradução poliglota e estudo SRS baseado nos modelos **Gemini 4 / 3.8 TTS / 3.5 Transcribe / 3.8 Live**, Web Audio API e mixagem broadcast FFmpeg.
 
----
+## Funcionalidades Principais
 
-## 🚀 Funcionalidades Principais
+1. **Chat Poliglota Multimodal (`EN · IT · JA`) & Gemini Live (`/ws/live`):**
+   - Tradução e alinhamento paralelo em 3 idiomas com seletor de voz independente por card e reprodução sequencial (*Trilogia* `EN -> IT -> JA`).
+   - Conversação por voz em tempo real via WebSocket (`/ws/live`, `gemini-3.8-live`) com *barge-in* e chamadas de ferramentas (`create_study_flashcard`, `switch_studio_voice`), além de busca e análise multimodal de vídeos do YouTube.
+2. **Configuração de Vozes, Leitura Solo e Debate Dialético (2 Vozes):**
+   - Catálogo com as 5 vozes neurais oficiais (**Puck**, **Kore**, **Aoede**, **Fenrir**, **Enceladus**) e amostras rápidas de 3 segundos.
+   - **Director's Chair Prompting** com direção acústica (`speechMetadata` camelCase), 42 tags prosódicas canônicas (`<breath>`, `<sigh>`, `<short pause>`, `<laugh>`, `<whispers>`) e preservação de pitch (`preservesPitch = true`).
+   - Roteirização de debates/podcasts a partir de texto, PDF ou YouTube, trilhas sonoras procedurais e exportação Master WAV 44.1 kHz via FFmpeg *sidechain*.
+3. **Ditado por Microfone & Transcrição Inteligente:**
+   - Transcrição pontuada em lote (`/api/transcribe-audio`, `gemini-3.5-transcribe`) e ditado ao vivo (`/ws/live`, `gemini-3.5-transcribe-live`).
+4. **FastChunks (Treino Lexical de Idiomas):**
+   - Blocos coloquiais em inglês, italiano e japonês com síntese neural em cache L1/L2, persistência por idioma e envio em 1 clique para flashcards.
+5. **Área de Estudo & Flashcards SRS:**
+   - Criação manual, autocompletar e geração **Trio `EN · IT · JA`** via IA (`POST /api/generate-flashcard`).
+   - Importação e exportação *round-trip* (`JSON`, `CSV/TSV` Anki, `Markdown`, `HTML`) com deduplicação e organização por **Língua** e **Data Local (`YYYY-MM-DD`)** sem drift de fuso horário.
 
-1. **Leitor Neural Direto (Speechify / ElevenLabs Style)**:
-   - Cole qualquer texto, ensaio ou artigo e ouça instantaneamente com vozes humanas expressivas.
-   - **Director's Chair Prompting**: Controle dinâmico de tom, respiração e pausas naturais na fala.
-   - Tags prosódicas de 1 clique: `<breath>`, `<sigh>`, `<short pause>`, `<laugh>`, `<whispers>` (42 tags canônicas).
-   - Download direto do arquivo de áudio WAV (24kHz, 16-bit mono).
-2. **Ditado por Microfone & Transcrição Inteligente**:
-   - Grave sua voz diretamente pelo microfone do navegador.
-   - O Gemini 3.8 estrutura, pontua e corrige o texto falado em parágrafos limpos.
-   - Transferência em 1 clique para leitura imediata por qualquer voz neural.
-3. **Biblioteca de Vozes Neurais**:
-   - Catálogo com as vozes oficiais do Gemini: **Puck** (Enérgico/Provocador), **Kore** (Analítica/Teórica), **Aoede** (Calorosa/Narrativa), **Fenrir** (Grave/Solenidade) e **Enceladus** (Arejado/Contemplativo).
-   - Audição de amostra de voz de 3 segundos em alta qualidade antes de selecionar.
-4. **Estúdio de Debate Dialético (Dual Speaker)**:
-   - Roteirizador dramatúrgico com inteligência artificial para debates com visões antagônicas a partir de PDFs ou documentos colados.
-   - Player estéreo contínuo via Web Audio API.
-5. **FastChunks (Treino de Idiomas)**:
-   - Blocos lexicais da vida real (inglês, italiano, japonês) com guia fonético e repetição espaçada (*Shadowing loop*).
-   - Síntese neural Gemini IA com cache em memória e fallback local.
-6. **Chat Poliglota Multimodal (EN / IT / JA)**:
-   - Conversas paralelas em 3 idiomas com tradução alinhada de chunks e flashcards exportáveis (Anki/Notion via CSV).
-   - Controlador de áudio flutuante com reprodução isolada por idioma e modo Trilogia Sequencial (EN → IT → JA).
-7. **Área de Estudo & Flashcards SRS por Língua e Data**:
-   - Criação manual, autocompletar via Gemini IA e geração em lote **Trio `EN · IT · JA`** a partir de uma única expressão (`POST /api/generate-flashcard`).
-   - Importação multi-formato (`JSON`, `CSV/TSV` Anki, `Markdown`, `HTML`) com definição de idioma padrão, data do lote e modo de separação.
-   - Visão geral, fila de revisão SRS, gaveta lateral e catálogo hierárquico (`src/utils/flashcardOrganizer.ts`, `src/components/study/FlashcardCatalogManager.tsx`) com separação e filtragem por **Língua (`EN`, `IT`, `JA`)** e **Data de Criação (`YYYY-MM-DD`, Hoje, Ontem, 7d, 30d, Data personalizada)** sem drift de fuso horário.
-
----
-
-## 📐 Diagrama de Funções e Arquitetura
+## Arquitetura em Alto Nível
 
 ```mermaid
 graph TD
-    Client[Frontend React 19 + Tailwind] -->|POST /api/synthesize-speech| Server[Express Server / Cloud Run]
-    Client -->|POST /api/transcribe-audio| Server
-    Client -->|POST /api/generate-script| Server
-    Client -->|POST /api/synthesize-chunk| Server
-    
-    Server -->|Director's Chair + Audio Tags| GeminiTTS[Gemini 3.8 Flash TTS]
-    Server -->|Multimodal LLM| GeminiFlash[Gemini 3.8 Flash]
-    Server -->|Persistência Chunks| Firestore[Google Cloud Firestore]
-    
-    GeminiTTS -->|WAV 24kHz Base64| Server
-    Server -->|Audio Buffer| Client
+    Client["Frontend (React 19 + Tailwind v4 + Web Audio)"] -->|REST /api/*| Server["Backend (Express 4 + ws / Cloud Run)"]
+    Client <-->|WS /ws/live + HMAC ticket| Server
+    Server -->|TTS Hybrid| GeminiTTS["gemini-3.8-flash-tts / lite-tts"]
+    Server -->|Reasoning & Fast| GeminiText["gemini-4-hydrogen / 3.5-flash-lite"]
+    Server -->|Batch & Live Voice| GeminiLive["gemini-3.5-transcribe / 3.8-live"]
+    Server -->|Persistência por userId| Firestore["Cloud Firestore / .data fallback"]
 ```
 
----
+Para diagramas de sequência, ADRs e estratégia de recuperação, consulte [`docs/architecture.md`](docs/architecture.md).
 
-## 🛠️ Tecnologias
+## Stack & Modelos (SSOT em `src/server/modelRegistry.ts`)
 
-- **Frontend**: React 19, TypeScript, Tailwind CSS v4, Motion, Lucide Icons & Material Symbols, Outfit (display), Inter / Plus Jakarta Sans (corpo) & JetBrains Mono (métricas).
-- **Backend**: Node.js 22, Express, `@google/genai` SDK v2.4+, `@google-cloud/firestore`, `helmet` + `express-rate-limit`.
-- **Infraestrutura**: Google Cloud Run (Container multi-stage Linux), Google Cloud Build, GitHub Actions.
-- **Modelos de IA**:
-  - `gemini-3.8-flash-tts` / `gemini-3.8-flash-lite-tts`: Síntese neural de voz com Director's Chair (`speechMetadata`).
-  - `gemini-3.8-flash`: Roteirização, extração de PDFs e transcrição de áudio.
-  - `gemini-3.8-live`: Conversação em tempo real (Fase 2).
+- **Frontend:** React 19, TypeScript 7 (`strict`), Tailwind CSS v4 (`@tailwindcss/vite`), Vite 8, `motion`, `lucide-react`, Outfit + Plus Jakarta Sans / Inter + IBM Plex Mono / JetBrains Mono.
+- **Backend:** Node.js `>= 22.12`, Express 4, `ws` 8 (`/ws/live`), `tsx`, `@google/genai ^3.6.1`, `@google-cloud/firestore ^9.3.0`, `google-auth-library ^11.3.4`, `helmet`, `express-rate-limit`.
+- **Infraestrutura:** Google Cloud Run (`southamerica-east1`, projeto `agent-md-506215`), Firebase Hosting (`https://mytts.web.app`), GitHub Actions (`.github/workflows/quality.yml` e `deploy.yml`).
+- **Modelos Ativos:**
+  - `gemini-3.8-flash-tts` / `gemini-3.8-flash-lite-tts`: síntese neural híbrida com `speechMetadata` nativo.
+  - `gemini-4-hydrogen` / `gemini-3.5-flash-lite`: roteirização, tradução paralela, flashcards e extração multimodal.
+  - `gemini-3.5-transcribe` / `gemini-3.5-transcribe-live`: transcrição inteligente em lote e ao vivo.
+  - `gemini-3.8-live`: agente conversacional bidirecional em tempo real (`us-central1`).
 
----
-
-## 💻 Execução Local
+## Execução Local
 
 ### Pré-requisitos
-- Node.js >= 20
-- Chave de API do Google Gemini (`GEMINI_API_KEY`)
 
-### Instalação
-```bash
+- Node.js `>= 22.12` (ou `24+`)
+- FFmpeg no `PATH` (opcional para mixagem `/api/mix-audio`)
+- Chave `GEMINI_API_KEY` ou Application Default Credentials (Vertex AI ADC)
+
+### Instalação e Comandos
+
+```powershell
 # Instalar dependências a partir do lockfile
 npm ci
 
-# Configurar variáveis de ambiente
-cp .env.example .env
-# Adicione sua GEMINI_API_KEY no arquivo .env
+# Configurar variáveis de ambiente locais (nunca versionar .env)
+Copy-Item .env.example .env
 
-# Executar em modo desenvolvimento
+# Executar em desenvolvimento (http://localhost:3002)
 npm run dev
+
+# Executar portões de verificação
+npm run lint
+npm test
+npx --no-install tsx --test tests/auth-zero-trust.test.ts
+npm run build
 ```
 
-Acesse [http://localhost:3002](http://localhost:3002).
+## Deploy no Google Cloud Run
 
----
-
-## ☁️ Deploy no Google Cloud Run
-
-O projeto conta com `Dockerfile` multi-stage otimizado para deploy em um comando:
+O deploy canônico para São Paulo (`southamerica-east1`) utiliza [`scripts/deploy-sp.ps1`](scripts/deploy-sp.ps1) (ou o workflow `.github/workflows/deploy.yml`), carregando segredos via Secret Manager / ambiente seguro sem expor chaves na linha de comando:
 
 ```powershell
-gcloud run deploy mytts `
-  --source . `
-  --region southamerica-east1 `
-  --allow-unauthenticated `
-  --project agent-md-506215 `
-  --set-env-vars="GEMINI_API_KEY=SUA_CHAVE,GCP_PROJECT_ID=agent-md-506215"
+./scripts/deploy-sp.ps1
 ```
 
----
+## Documentação
 
-## 📄 Documentação Adicional
-
-- [AGENTS.md](./AGENTS.md): Regras operacionais do repositório, mapa de módulos e comandos de verificação (`npm run lint`, `npm test`, `npm run build`).
-- [.context/context.md](./.context/context.md): Fronteiras de negócio, segurança, modelo de dados e changelog técnico.
-- [.context/spec.md](./.context/spec.md): Contratos funcionais da interface SPA e especificação dos endpoints REST (`/api/*`).
-- [DESIGN.md](./DESIGN.md) e [design/design.md](./design/design.md): Especificação arquitetural, fluxos de navegabilidade e design system (Dark/Light fosco).
-
+- [`AGENTS.md`](AGENTS.md): Governança local do repositório, comandos canônicos e memória evolutiva.
+- [`.context/context.md`](.context/context.md): Estado autoritativo do projeto, fronteiras de segurança e changelog recente.
+- [`.context/spec.md`](.context/spec.md): Contratos funcionais dos módulos SPA, endpoints REST e protocolo `/ws/live`.
+- [`.context/changelog_archive.md`](.context/changelog_archive.md): Arquivo histórico compacto de marcos anteriores.
+- [`docs/architecture.md`](docs/architecture.md): Topologia, fluxos Mermaid, ADRs, persistência e rollback.
+- [`DESIGN.md`](DESIGN.md): Single Source of Truth visual (OKLCH 5-Plane Tactile Matte v8.1.0, acessibilidade e tokens).
+- [`SECURITY.md`](SECURITY.md): Política de segurança, controles Zero-Trust e reporte de vulnerabilidades.

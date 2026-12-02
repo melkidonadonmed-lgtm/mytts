@@ -3,13 +3,13 @@ title: MyTTS Studio Design System
 version: 8.1.0
 status: active
 scope: ui-visual-tokens-a11y
-updated: 2026-11-22
+updated: 2026-12-02
 ---
 
 # DESIGN.md — MyTTS Studio Design System (v8.1.0 SSOT)
 
 > **Single Source of Truth (SSOT) Visual e de Interação.**  
-> Arquitetura de backend, segurança de rotas, cotas de IA, persistência Firestore e deploy Cloud Run estão documentados em [`.context/context.md`](.context/context.md) e [`design/design.md`](design/design.md).
+> Arquitetura de backend, segurança de rotas, cotas de IA, persistência Firestore e deploy Cloud Run estão documentados em [`.context/context.md`](.context/context.md), [`.context/spec.md`](.context/spec.md) e [`docs/architecture.md`](docs/architecture.md).
 
 ---
 
@@ -23,6 +23,7 @@ O MyTTS Studio adota **Tactile Matte Mineral** (iluminação zenital sutil, somb
 | `slate` | `light` | Steadfast Stainless (papel-ardósia) | `oklch(0.93 0.01 250)` / `oklch(0.89 0.012 250)` / `oklch(0.955 0.006 250)` / `oklch(0.975 0.005 250)` / `oklch(0.19 0.02 255)` | `oklch(0.57 0.15 240)` |
 
 Invariantes ópticos:
+
 - **Zero `#000000` e zero branco puro (`#FFFFFF`)** como fundo de cards/containers em `slate` (`--surface-raised` usa `oklch(0.975 0.005 250)`).
 - **Croma disciplinado (`C <= 0.20`):** todos os tokens OKLCH permanecem abaixo do teto perceptual de saturação, com zero azul cobalto (`#0044FF`, `#0057FF`, `#1D4ED8`, `#233DFF`).
 - **Zero glassmorphism (`backdrop-filter: none`)** e zero padrão de pontos no canvas (`--canvas-dot-color: transparent`).
@@ -82,11 +83,13 @@ O shell desktop/mobile organiza **5 módulos SPA** (`AppTab`) coordenados por [`
 ## 5. Camadas de Empilhamento (`z-index`) e Modais Nativos (`<dialog>`)
 
 Todos os modais (`AuthModal`, `CommandPaletteModal`, `ArchitectureModal`, `ExportInteractionModal`, `FlashcardImporterModal`) utilizam o **Top Layer** nativo via `<dialog>.showModal()` e [`src/utils/nativeDialog.ts`](src/utils/nativeDialog.ts):
+
 - Atributo `closedby="any"` com fallback por coordenadas de ponteiro (`pointerdown` + `pointerup` fora de `getBoundingClientRect()`).
 - Reset obrigatório de `dialog.returnValue = ''` no evento `close`.
 - Proibido adicionar `role="dialog"` ou `aria-modal="true"` redundantes no `<dialog>` aberto via `showModal()`.
 
 Escala oficial de empilhamento para camadas não-modais:
+
 - `z-10`: cabeçalhos sticky (`MobileAppHeader`, sub-headers)
 - `z-20`: `.rail-tooltip` na sidebar recolhida e popovers inline
 - `z-30`: `BottomAudioDock` flutuante
@@ -108,6 +111,7 @@ Escala oficial de empilhamento para camadas não-modais:
 ### 6.2 Ordem de Estados Link/Foco (`LVHA`)
 
 Definida em [`src/styles/globals.css`](src/styles/globals.css):
+
 1. `a:link` (`--accent-point`, sem sublinhado)
 2. `a:visited` (`color-mix` com `--text-secondary`)
 3. `a:hover` (`text-decoration: underline`, `text-underline-offset: 4px`)
@@ -127,8 +131,8 @@ Proibido aninhar elementos interativos (`<button>` ou `<span>` clicável dentro 
 
 ### 7.2 Máquina de Estados (5-State FSM) e Segurança XSS
 
-Todo card governado por [`src/components/ui/SoftCard.tsx`](src/components/ui/SoftCard.tsx) resolve deterministicamente 1 estado por vez (`resolveCardFSMState`):
-`error > loading > empty > pressed > idle`
+Todo card governado por [`src/components/ui/SoftCard.tsx`](src/components/ui/SoftCard.tsx) resolve deterministicamente 1 estado por vez (`resolveCardFSMState`): `error > loading > empty > pressed > idle`.
+
 - Sanitização de títulos (`sanitizeCardTitle`) remove tags HTML (`<[^>]*>`) e proíbe `dangerouslySetInnerHTML`.
 
 ### 7.3 Ciclo de Memória de Áudio e Fallbacks Visuais
