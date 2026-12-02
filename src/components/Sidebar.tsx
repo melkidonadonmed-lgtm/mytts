@@ -2,6 +2,7 @@ import React, { useEffect, useMemo } from 'react';
 import { GoogleIcon } from './GoogleIcon';
 import { UserSessionPopover } from './UserSessionPopover';
 import type { SoftUIThemePreset } from '../types';
+import type { VisualFxMode } from '../hooks/useThemeManager';
 import {
   getSidebarNavGroups,
   type AppTab,
@@ -31,6 +32,8 @@ interface SidebarProps {
   onToggleTheme?: () => void;
   activePreset?: SoftUIThemePreset;
   onSelectPreset?: (preset: SoftUIThemePreset) => void;
+  fxMode?: VisualFxMode;
+  onSelectFxMode?: (mode: VisualFxMode) => void;
 }
 
 export const Sidebar: React.FC<SidebarProps> = ({
@@ -53,6 +56,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
   onToggleTheme,
   activePreset = 'obsidian',
   onSelectPreset,
+  fxMode = 'full',
+  onSelectFxMode,
 }) => {
   // No drawer mobile (< 1024px), sempre exibimos o modo expandido completo
   const effectiveCollapsed = Boolean(isCollapsed) && !isOpenMobile;
@@ -183,7 +188,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           className={`flex-1 ${
             effectiveCollapsed
               ? 'overflow-visible px-2 py-3 flex flex-col items-center space-y-2'
-              : 'overflow-y-auto overscroll-contain px-3 py-2.5 space-y-2.5'
+              : 'overflow-y-auto ui-scroller px-3 py-2.5 space-y-2.5'
           }`}
         >
           {/* 1. Módulos de Navegação Principal Organizados por Grupo */}
@@ -288,18 +293,18 @@ export const Sidebar: React.FC<SidebarProps> = ({
                               {item.label}
                             </span>
                             <span
-                              className={`text-[9px] font-mono px-1 py-0.5 rounded-md border transition-colors shrink-0 tabular-nums ${
+                              className={`text-[9px] font-mono px-1.5 py-0.5 rounded-md border transition-colors shrink-0 tabular-nums ${
                                 isActive
-                                  ? 'surface-inset-pill text-amber-400 border-[var(--border-subtle)] font-semibold'
+                                  ? 'surface-inset-pill text-amber-600 dark:text-amber-400 border-[var(--border-subtle)] font-semibold'
                                   : 'surface-inset-pill text-secondary border-[var(--border-subtle)]'
                               }`}
                             >
                               {item.badge}
                             </span>
                           </div>
-                          <div className="flex items-center justify-between gap-1 mt-0.5">
+                          <div className="flex items-center justify-between gap-2 mt-0.5">
                             <p className="text-[11px] text-secondary truncate">{item.description}</p>
-                            <kbd className="text-[9px] font-mono text-secondary/70 shrink-0">
+                            <kbd className="text-[9px] font-mono px-1 py-0.2 rounded shrink-0">
                               {item.shortcutHint}
                             </kbd>
                           </div>
@@ -323,7 +328,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                                 onClick={() => navigateTo(item.id, sub.id)}
                                 className={`min-h-11 w-full px-2.5 py-1 rounded-lg text-xs flex items-center justify-between gap-1.5 transition-colors cursor-pointer ${
                                   isSubActive
-                                    ? 'bg-amber-500/15 text-amber-300 border border-amber-500/35 font-bold'
+                                    ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/35 font-bold'
                                     : 'text-secondary hover:text-primary hover:bg-white/[0.04] border border-transparent'
                                 }`}
                               >
@@ -461,6 +466,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
             onToggleTheme={onToggleTheme}
             activePreset={activePreset}
             onSelectPreset={onSelectPreset}
+            fxMode={fxMode}
+            onSelectFxMode={onSelectFxMode}
             onSelectArchitecture={() => {
               onSelectTab('architecture');
               if (isOpenMobile) onToggleMobile();

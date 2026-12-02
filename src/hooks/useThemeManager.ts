@@ -3,11 +3,15 @@ import { persistBrowserState, readBrowserState } from '../services/polyglotClien
 import { SOFT_UI_PRESETS, normalizeThemePreset } from '../config/tokens';
 import type { SoftUIThemePreset } from '../types';
 
+export type VisualFxMode = 'full' | 'reduced';
+
 export interface ThemeManagerState {
   activePreset: SoftUIThemePreset;
   theme: 'dark' | 'light';
+  fxMode: VisualFxMode;
   handleSelectPreset: (nextPreset: SoftUIThemePreset) => void;
   handleToggleBinaryTheme: () => void;
+  handleSelectFxMode: (nextFx: VisualFxMode) => void;
 }
 
 export function useThemeManager(): ThemeManagerState {
@@ -29,6 +33,10 @@ export function useThemeManager(): ThemeManagerState {
     return normalizeThemePreset(savedPreset) === 'slate' ? 'light' : 'dark';
   });
 
+  const [fxMode, setFxMode] = useState<VisualFxMode>(() => {
+    return readBrowserState('mytts_fx') === 'reduced' ? 'reduced' : 'full';
+  });
+
   const handleSelectPreset = useCallback((nextPreset: SoftUIThemePreset): void => {
     const normalized = normalizeThemePreset(nextPreset);
     setActivePreset(normalized);
@@ -46,9 +54,14 @@ export function useThemeManager(): ThemeManagerState {
     });
   }, []);
 
+  const handleSelectFxMode = useCallback((nextFx: VisualFxMode): void => {
+    setFxMode(nextFx === 'reduced' ? 'reduced' : 'full');
+  }, []);
+
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
     document.body.setAttribute('data-theme', theme);
+    document.documentElement.setAttribute('data-mode', theme);
     document.documentElement.setAttribute('data-preset', activePreset);
     document.body.setAttribute('data-preset', activePreset);
     if (theme === 'dark') {
@@ -67,7 +80,19 @@ export function useThemeManager(): ThemeManagerState {
   }, [theme, activePreset]);
 
   useEffect(() => {
+    if (fxMode === 'reduced') {
+      document.documentElement.setAttribute('data-fx', 'reduced');
+    } else {
+      document.documentElement.removeAttribute('data-fx');
+    }
+    persistBrowserState('mytts_fx', fxMode);
+  }, [fxMode]);
+
+  useEffect(() => {
     const syncThemeFromStorage = () => {
+      const savedFx = readBrowserState('mytts_fx');
+      setFxMode(savedFx === 'reduced' ? 'reduced' : 'full');
+
       const savedPreset = readBrowserState('mytts_preset');
       const savedTheme = readBrowserState('mytts_theme');
       if (savedPreset) {
@@ -101,7 +126,9 @@ export function useThemeManager(): ThemeManagerState {
   return {
     activePreset,
     theme,
+    fxMode,
     handleSelectPreset,
     handleToggleBinaryTheme,
+    handleSelectFxMode,
   };
 }

@@ -159,10 +159,10 @@ export const FlashcardImporterModal: React.FC<FlashcardImporterModalProps> = ({
       ref={dialogRef}
       {...({ closedby: 'any' } as Record<string, string>)}
       aria-labelledby="flashcard-importer-title"
-      className="m-auto w-[calc(100%-1.5rem)] max-w-4xl rounded-3xl bg-slate-950 text-slate-100 border border-slate-800 shadow-2xl p-0 backdrop:bg-slate-950/80 open:flex open:flex-col overflow-hidden max-h-[90dvh]"
+      className="m-auto w-[calc(100%-1.5rem)] max-w-4xl glass-layer text-primary p-0 open:flex open:flex-col overflow-hidden max-h-[90dvh]"
     >
       {/* Cabeçalho */}
-      <div className="px-6 py-4 border-b border-slate-800/90 flex items-center justify-between bg-slate-900/60 shrink-0">
+      <div className="px-6 py-4 border-b border-[var(--glass-rim)] flex items-center justify-between glass-scrim rounded-none shrink-0">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-2xl btn-matte-amber flex items-center justify-center text-white shadow-lg shadow-amber-500/20 shrink-0">
             <GoogleIcon name="upload_file" size={20} />
@@ -171,15 +171,15 @@ export const FlashcardImporterModal: React.FC<FlashcardImporterModalProps> = ({
             <div className="flex items-center gap-2">
               <h2
                 id="flashcard-importer-title"
-                className="text-base font-extrabold text-white font-display tracking-tight"
+                className="text-base font-extrabold text-primary font-display tracking-tight"
               >
                 Importação Rápida de Flashcards
               </h2>
-              <span className="text-[10px] font-mono px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-300 border border-amber-500/30 font-bold">
+              <span className="text-[10px] font-mono px-2 py-0.5 rounded-md surface-inset text-amber-400 border border-[var(--border-subtle)] font-bold">
                 JSON · CSV Anki · Markdown · HTML
               </span>
             </div>
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-secondary">
               Arraste um arquivo ou cole diretamente (Ctrl + V) para gerar cartões sincronizados com o TTS
             </p>
           </div>
@@ -189,20 +189,20 @@ export const FlashcardImporterModal: React.FC<FlashcardImporterModalProps> = ({
           type="button"
           onClick={onClose}
           aria-label="Fechar importador de flashcards"
-          className="btn-compact-touch p-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800/80 transition-colors cursor-pointer"
+          className="btn-compact-touch p-2 rounded-xl text-secondary hover:text-primary hover:bg-slate-800/15 transition-colors cursor-pointer"
         >
           <GoogleIcon name="close" size={18} />
         </button>
       </div>
 
       {/* Corpo Rolável */}
-      <div className="p-6 space-y-5 overflow-y-auto flex-1">
+      <div className="p-6 space-y-5 overflow-y-auto ui-scroller flex-1">
         {/* Linha de Configuração do Baralho e Idioma Padrão */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div className="sm:col-span-2">
             <label
               htmlFor="flashcard-deck-name-input"
-              className="block text-[10px] font-mono uppercase tracking-wider text-slate-400 font-bold mb-1"
+              className="block text-[10px] font-mono uppercase tracking-wider text-secondary font-bold mb-1"
             >
               Nome do Baralho (Deck)
             </label>
@@ -215,12 +215,12 @@ export const FlashcardImporterModal: React.FC<FlashcardImporterModalProps> = ({
                 setDeckName(e.target.value);
               }}
               placeholder="Ex.: Inglês · Expressões Clínicas"
-              className="w-full px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-700/80 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-amber-500/60"
+              className="w-full px-3.5 py-2 glass-recessed text-xs text-primary"
             />
           </div>
 
           <div>
-            <span className="block text-[10px] font-mono uppercase tracking-wider text-slate-400 font-bold mb-1">
+            <span className="block text-[10px] font-mono uppercase tracking-wider text-secondary font-bold mb-1">
               Idioma Padrão (Fallback)
             </span>
             <div className="grid grid-cols-3 gap-1.5">
@@ -231,8 +231,8 @@ export const FlashcardImporterModal: React.FC<FlashcardImporterModalProps> = ({
                   onClick={() => setDefaultLanguage(lang)}
                   className={`py-2 rounded-xl text-xs font-mono font-bold border transition-colors cursor-pointer ${
                     defaultLanguage === lang
-                      ? 'bg-amber-500/20 text-amber-300 border-amber-500/40'
-                      : 'bg-slate-900 text-slate-400 border-slate-800 hover:text-white'
+                      ? 'card-matte-active text-amber-400'
+                      : 'surface-flat text-secondary border-[var(--border-subtle)] hover:text-primary'
                   }`}
                 >
                   {lang}
@@ -243,9 +243,9 @@ export const FlashcardImporterModal: React.FC<FlashcardImporterModalProps> = ({
         </div>
 
         {/* Separação Automática do Lote por Língua / Data */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 p-3 rounded-2xl bg-slate-900/50 border border-slate-800/80">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 p-3 rounded-2xl surface-flat border border-[var(--border-subtle)]">
           <div className="sm:col-span-2">
-            <span className="block text-[10px] font-mono uppercase tracking-wider text-slate-400 font-bold mb-1">
+            <span className="block text-[10px] font-mono uppercase tracking-wider text-secondary font-bold mb-1">
               Separação na Importação
             </span>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
@@ -262,8 +262,8 @@ export const FlashcardImporterModal: React.FC<FlashcardImporterModalProps> = ({
                   onClick={() => setDeckMode(mode.id)}
                   className={`py-1.5 px-2 rounded-xl text-[11px] font-bold border transition-colors cursor-pointer ${
                     deckMode === mode.id
-                      ? 'bg-amber-500/20 text-amber-300 border-amber-500/40'
-                      : 'bg-slate-900 text-slate-400 border-slate-800 hover:text-white'
+                      ? 'card-matte-active text-amber-400'
+                      : 'surface-inset text-secondary border-[var(--border-subtle)] hover:text-primary'
                   }`}
                 >
                   {mode.label}
@@ -274,7 +274,7 @@ export const FlashcardImporterModal: React.FC<FlashcardImporterModalProps> = ({
           <div>
             <label
               htmlFor="flashcard-import-date"
-              className="block text-[10px] font-mono uppercase tracking-wider text-slate-400 font-bold mb-1"
+              className="block text-[10px] font-mono uppercase tracking-wider text-secondary font-bold mb-1"
             >
               Data do Lote
             </label>
@@ -283,7 +283,7 @@ export const FlashcardImporterModal: React.FC<FlashcardImporterModalProps> = ({
               type="date"
               value={customDateKey}
               onChange={(e) => setCustomDateKey(e.target.value)}
-              className="w-full px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-700/80 text-xs font-mono text-white"
+              className="w-full px-3 py-1.5 glass-recessed text-xs font-mono text-primary"
             />
           </div>
         </div>
@@ -304,7 +304,7 @@ export const FlashcardImporterModal: React.FC<FlashcardImporterModalProps> = ({
           className={`p-4 rounded-2xl border transition-colors space-y-3 ${
             isDragging
               ? 'border-amber-400 bg-amber-500/10'
-              : 'surface-inset border-slate-800'
+              : 'surface-inset border-[var(--border-subtle)]'
           }`}
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -322,7 +322,7 @@ export const FlashcardImporterModal: React.FC<FlashcardImporterModalProps> = ({
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                className="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer"
+                className="px-3 py-1.5 rounded-xl btn-matte-dark text-primary border border-[var(--border-control)] text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer"
               >
                 <GoogleIcon name="upload_file" size={15} className="text-amber-400" />
                 <span>Selecionar Arquivo (.json, .csv, .md, .html)</span>
@@ -341,7 +341,7 @@ export const FlashcardImporterModal: React.FC<FlashcardImporterModalProps> = ({
                   setUploadedFileName(null);
                   setRawInput(SAMPLE_MARKDOWN);
                 }}
-                className="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800 text-[11px] font-semibold cursor-pointer"
+                className="px-2.5 py-1 rounded-lg surface-flat hover:border-[var(--border-hover)] text-secondary hover:text-primary border border-[var(--border-subtle)] text-[11px] font-semibold cursor-pointer transition-colors"
               >
                 Exemplo Markdown
               </button>
@@ -351,7 +351,7 @@ export const FlashcardImporterModal: React.FC<FlashcardImporterModalProps> = ({
                   setUploadedFileName(null);
                   setRawInput(SAMPLE_CSV);
                 }}
-                className="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800 text-[11px] font-semibold cursor-pointer"
+                className="px-2.5 py-1 rounded-lg surface-flat hover:border-[var(--border-hover)] text-secondary hover:text-primary border border-[var(--border-subtle)] text-[11px] font-semibold cursor-pointer transition-colors"
               >
                 Exemplo CSV Anki
               </button>
@@ -362,7 +362,7 @@ export const FlashcardImporterModal: React.FC<FlashcardImporterModalProps> = ({
                     setUploadedFileName(null);
                     setRawInput('');
                   }}
-                  className="px-2.5 py-1 rounded-lg bg-rose-950/40 hover:bg-rose-900/50 text-rose-300 border border-rose-500/25 text-[11px] font-semibold cursor-pointer"
+                  className="px-2.5 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-400 border border-rose-500/30 text-[11px] font-semibold cursor-pointer transition-colors"
                 >
                   Limpar
                 </button>
@@ -376,13 +376,13 @@ export const FlashcardImporterModal: React.FC<FlashcardImporterModalProps> = ({
             value={rawInput}
             onChange={(e) => setRawInput(e.target.value)}
             placeholder="Cole aqui (Ctrl + V) sua tabela Markdown, lista 'Frente :: Verso', pares 'Q: / A:', CSV/TSV do Anki ou JSON de flashcards..."
-            className="w-full p-3 rounded-xl bg-slate-950/90 border border-slate-800 text-xs font-mono text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-amber-500/60 resize-y"
+            className="w-full p-3 glass-recessed text-xs font-mono text-primary resize-y"
           />
         </div>
 
         {/* Avisos de Parser */}
         {warnings.length > 0 && (
-          <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-200 text-xs space-y-1">
+          <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-400 text-xs space-y-1">
             {warnings.map((w, i) => (
               <p key={i} className="flex items-center gap-1.5">
                 <GoogleIcon name="warning" size={15} className="text-amber-400 shrink-0" />
@@ -396,14 +396,14 @@ export const FlashcardImporterModal: React.FC<FlashcardImporterModalProps> = ({
         <div className="space-y-2">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <span className="text-xs font-extrabold text-white font-display">
+              <span className="text-xs font-extrabold text-primary font-display">
                 Pré-visualização Mapeada
               </span>
-              <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-800 text-amber-300 border border-slate-700 tabular-nums">
+              <span className="text-[10px] font-mono px-2 py-0.5 rounded surface-inset text-amber-400 border border-[var(--border-subtle)] tabular-nums">
                 {candidates.length} {candidates.length === 1 ? 'card detectado' : 'cards detectados'}
               </span>
               {rawInput.trim() && (
-                <span className="text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-cyan-500/10 text-cyan-300 border border-cyan-500/25">
+                <span className="text-[10px] font-mono uppercase px-2 py-0.5 rounded surface-inset text-primary border border-[var(--border-subtle)]">
                   Formato: {detectedFormat}
                 </span>
               )}
@@ -411,31 +411,31 @@ export const FlashcardImporterModal: React.FC<FlashcardImporterModalProps> = ({
           </div>
 
           {candidates.length === 0 ? (
-            <div className="p-6 rounded-2xl bg-slate-900/40 border border-slate-800/80 text-center text-xs text-slate-400">
+            <div className="p-6 rounded-2xl surface-flat border border-[var(--border-subtle)] text-center text-xs text-secondary">
               Nenhum card mapeado ainda. Cole texto acima, arraste um arquivo ou clique em{' '}
-              <strong className="text-amber-300">Exemplo Markdown</strong> para testar.
+              <strong className="text-amber-400">Exemplo Markdown</strong> para testar.
             </div>
           ) : (
-            <div className="rounded-2xl border border-slate-800 overflow-hidden max-h-64 overflow-y-auto">
+            <div className="rounded-2xl border border-[var(--border-subtle)] overflow-hidden max-h-64 overflow-y-auto ui-scroller">
               <table className="w-full text-left border-collapse text-xs">
-                <thead className="bg-slate-900/90 text-[10px] font-mono uppercase text-slate-400 sticky top-0 z-10">
+                <thead className="surface-flat text-[10px] font-mono uppercase text-secondary sticky top-0 z-10">
                   <tr>
-                    <th className="py-2 px-3 border-b border-slate-800 w-10">#</th>
-                    <th className="py-2 px-3 border-b border-slate-800">
+                    <th className="py-2 px-3 border-b border-[var(--border-subtle)] w-10">#</th>
+                    <th className="py-2 px-3 border-b border-[var(--border-subtle)]">
                       Frente (Expressão / Idioma Alvo)
                     </th>
-                    <th className="py-2 px-3 border-b border-slate-800">
+                    <th className="py-2 px-3 border-b border-[var(--border-subtle)]">
                       Verso (Significado / Tradução)
                     </th>
-                    <th className="py-2 px-3 border-b border-slate-800">Contexto / Nota</th>
-                    <th className="py-2 px-3 border-b border-slate-800 w-20">Idioma</th>
-                    <th className="py-2 px-2 border-b border-slate-800 w-10 text-center">Ação</th>
+                    <th className="py-2 px-3 border-b border-[var(--border-subtle)]">Contexto / Nota</th>
+                    <th className="py-2 px-3 border-b border-[var(--border-subtle)] w-20">Idioma</th>
+                    <th className="py-2 px-2 border-b border-[var(--border-subtle)] w-10 text-center">Ação</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-800/70 bg-slate-950/60">
+                <tbody className="divide-y divide-[var(--border-subtle)] surface-inset">
                   {candidates.map((cand, index) => (
-                    <tr key={index} className="hover:bg-slate-900/40">
-                      <td className="py-1.5 px-3 font-mono text-[11px] text-slate-500 tabular-nums">
+                    <tr key={index} className="hover:bg-white/[0.03]">
+                      <td className="py-1.5 px-3 font-mono text-[11px] text-secondary tabular-nums">
                         {index + 1}
                       </td>
                       <td className="py-1.5 px-2">
@@ -444,7 +444,7 @@ export const FlashcardImporterModal: React.FC<FlashcardImporterModalProps> = ({
                           value={cand.front}
                           onChange={(e) => handleUpdateCandidate(index, 'front', e.target.value)}
                           aria-label={`Frente do card ${index + 1}`}
-                          className="w-full px-2 py-1 rounded bg-slate-900/80 border border-slate-800 text-xs text-white focus:border-amber-500/50 focus:outline-none"
+                          className="w-full px-2 py-1 glass-recessed text-xs text-primary"
                         />
                       </td>
                       <td className="py-1.5 px-2">
@@ -453,7 +453,7 @@ export const FlashcardImporterModal: React.FC<FlashcardImporterModalProps> = ({
                           value={cand.back}
                           onChange={(e) => handleUpdateCandidate(index, 'back', e.target.value)}
                           aria-label={`Verso do card ${index + 1}`}
-                          className="w-full px-2 py-1 rounded bg-slate-900/80 border border-slate-800 text-xs text-slate-200 focus:border-amber-500/50 focus:outline-none"
+                          className="w-full px-2 py-1 glass-recessed text-xs text-primary"
                         />
                       </td>
                       <td className="py-1.5 px-2">
@@ -462,7 +462,7 @@ export const FlashcardImporterModal: React.FC<FlashcardImporterModalProps> = ({
                           value={cand.context}
                           onChange={(e) => handleUpdateCandidate(index, 'context', e.target.value)}
                           aria-label={`Contexto do card ${index + 1}`}
-                          className="w-full px-2 py-1 rounded bg-slate-900/80 border border-slate-800 text-[11px] text-slate-400 focus:border-amber-500/50 focus:outline-none"
+                          className="w-full px-2 py-1 glass-recessed text-[11px] text-secondary"
                         />
                       </td>
                       <td className="py-1.5 px-2">
@@ -472,7 +472,7 @@ export const FlashcardImporterModal: React.FC<FlashcardImporterModalProps> = ({
                             handleUpdateCandidate(index, 'language', e.target.value)
                           }
                           aria-label={`Idioma do card ${index + 1}`}
-                          className="w-full px-1.5 py-1 rounded bg-slate-900 border border-slate-700 text-[11px] font-mono font-bold text-amber-300 focus:outline-none"
+                          className="w-full px-1.5 py-1 glass-recessed text-[11px] font-mono font-bold text-amber-400"
                         >
                           <option value="en-US">EN</option>
                           <option value="it-IT">IT</option>
@@ -484,7 +484,7 @@ export const FlashcardImporterModal: React.FC<FlashcardImporterModalProps> = ({
                           type="button"
                           onClick={() => handleRemoveCandidate(index)}
                           aria-label={`Remover card ${index + 1}`}
-                          className="p-1 rounded-lg text-slate-500 hover:text-rose-400 hover:bg-rose-950/40 transition-colors cursor-pointer"
+                          className="p-1 rounded-lg text-secondary hover:text-rose-400 hover:bg-rose-500/15 transition-colors cursor-pointer"
                         >
                           <GoogleIcon name="delete" size={15} />
                         </button>
@@ -499,15 +499,15 @@ export const FlashcardImporterModal: React.FC<FlashcardImporterModalProps> = ({
       </div>
 
       {/* Rodapé com Ação de Confirmação */}
-      <div className="px-6 py-4 border-t border-slate-800/90 bg-slate-900/60 flex items-center justify-between shrink-0">
-        <span className="text-[11px] text-slate-400">
+      <div className="px-6 py-4 border-t border-[var(--glass-rim)] glass-scrim rounded-none flex items-center justify-between shrink-0">
+        <span className="text-[11px] text-secondary">
           Os flashcards serão salvos localmente e sincronizados na nuvem (southamerica-east1).
         </span>
         <div className="flex items-center gap-2.5">
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold transition-colors cursor-pointer"
+            className="px-4 py-2 rounded-xl btn-matte-dark text-primary text-xs font-bold transition-colors cursor-pointer"
           >
             Cancelar
           </button>
@@ -515,7 +515,7 @@ export const FlashcardImporterModal: React.FC<FlashcardImporterModalProps> = ({
             type="button"
             disabled={candidates.length === 0}
             onClick={handleConfirmImport}
-            className="px-4 py-2 rounded-xl btn-matte-amber text-white text-xs font-extrabold flex items-center gap-1.5 shadow-lg shadow-amber-500/20 disabled:opacity-40 disabled:pointer-events-none transition-all cursor-pointer"
+            className="px-4 py-2 rounded-xl btn-matte-amber text-white text-xs font-extrabold flex items-center gap-1.5 shadow-lg shadow-amber-500/20 disabled:opacity-40 disabled:pointer-events-none transition-[background-color,transform,opacity] cursor-pointer"
           >
             <GoogleIcon name="check" size={16} />
             <span className="tabular-nums">

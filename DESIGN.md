@@ -1,33 +1,33 @@
 ---
 title: MyTTS Studio Design System
-version: 8.1.0
+version: 9.0.0
 status: active
 scope: ui-visual-tokens-a11y
 updated: 2026-12-02
 ---
 
-# DESIGN.md — MyTTS Studio Design System (v8.1.0 SSOT)
+# DESIGN.md — MyTTS Studio Design System (v9.0.0 SSOT)
 
 > **Single Source of Truth (SSOT) Visual e de Interação.**  
 > Arquitetura de backend, segurança de rotas, cotas de IA, persistência Firestore e deploy Cloud Run estão documentados em [`.context/context.md`](.context/context.md), [`.context/spec.md`](.context/spec.md) e [`docs/architecture.md`](docs/architecture.md).
 
 ---
 
-## 1. Filosofia Visual e Presets Canônicos (OKLCH 5-Plane Tactile Matte Mineral)
+## 1. Filosofia Visual e Presets Canônicos (UI Foundation + Scoped Glassmorphism)
 
-O MyTTS Studio adota **Tactile Matte Mineral** (iluminação zenital sutil, sombras em 3 camadas, borda especular superior de 1 px e zero `backdrop-filter: blur`) em exatamente dois presets sincronizados via `localStorage` (`mytts_preset` e `mytts_theme`) em [`src/config/tokens.ts`](src/config/tokens.ts) e consolidados via `light-dark()` em [`src/styles/globals.css`](src/styles/globals.css):
+O MyTTS Studio combina **superfícies sólidas minerais para leitura prolongada** (`Sidebar`, `HistorySidebar`, `ParallelMessageBlock`, `ScriptViewer`) com **Glassmorphism Escopado (`ui-glassmorphism`, máx. 3 planos simultâneos com `backdrop-filter: blur`)** apenas no chrome flutuante e overlays (`MobileAppHeader`, headers desktop `lg-glass-acrylic`, `AgentInputDock`, `BottomAudioDock`, `UserSessionPopover`, menus flutuantes e `<dialog>` Top-Layer), sincronizado nos dois presets canônicos em [`src/config/tokens.ts`](src/config/tokens.ts), [`src/styles/ui-foundation.css`](src/styles/ui-foundation.css), [`src/styles/ui-glass.css`](src/styles/ui-glass.css) e [`src/styles/globals.css`](src/styles/globals.css):
 
 | Preset | Modo | Materialidade | 5 Planos OKLCH (`canvas / inset / flat / raised / contrast`) | Destaque Primário (`--accent-point`) |
 | :--- | :--- | :--- | :--- | :--- |
-| `obsidian` | `dark` | Tactile Matte (carvão-ardósia) | `oklch(0.155 0.012 260)` / `oklch(0.125 0.01 260)` / `oklch(0.195 0.018 262)` / `oklch(0.23 0.02 262)` / `oklch(0.258 0.022 262)` | `oklch(0.71 0.13 225)` |
-| `slate` | `light` | Steadfast Stainless (papel-ardósia) | `oklch(0.93 0.01 250)` / `oklch(0.89 0.012 250)` / `oklch(0.955 0.006 250)` / `oklch(0.975 0.005 250)` / `oklch(0.19 0.02 255)` | `oklch(0.57 0.15 240)` |
+| `obsidian` | `dark` | Obsidian Studio (carvão-ardósia + vidro escopado) | `oklch(0.155 0.012 260)` / `oklch(0.125 0.01 260)` / `oklch(0.195 0.018 262)` / `oklch(0.23 0.02 262)` / `oklch(0.258 0.022 262)` | `oklch(0.71 0.13 225)` |
+| `slate` | `light` | Mineral Light (papel-ardósia + vidro claro) | `oklch(0.93 0.01 250)` / `oklch(0.89 0.012 250)` / `oklch(0.955 0.006 250)` / `oklch(0.975 0.005 250)` / `oklch(0.19 0.02 255)` | `oklch(0.57 0.15 240)` |
 
 Invariantes ópticos:
 
 - **Zero `#000000` e zero branco puro (`#FFFFFF`)** como fundo de cards/containers em `slate` (`--surface-raised` usa `oklch(0.975 0.005 250)`).
 - **Croma disciplinado (`C <= 0.20`):** todos os tokens OKLCH permanecem abaixo do teto perceptual de saturação, com zero azul cobalto (`#0044FF`, `#0057FF`, `#1D4ED8`, `#233DFF`).
-- **Zero glassmorphism (`backdrop-filter: none`)** e zero padrão de pontos no canvas (`--canvas-dot-color: transparent`).
-- **Zero `!important` em CSS:** toda estilização de tema opera via `light-dark()`, `[data-theme="light"|"dark"]` (`color-scheme: light dark`) e camadas nativas (`@layer base`, `@layer components`, `@layer utilities`), sem `@theme inline` em tokens mutáveis.
+- **Orçamento de vidro (`<= 3` planos simultâneos):** `backdrop-filter: blur(...)` é permitido exclusivamente em [`src/styles/ui-glass.css`](src/styles/ui-glass.css), com degradação automática para `--glass-fallback-solid` via `prefers-reduced-transparency: reduce`, `data-fx="reduced"` (alternável no `UserSessionPopover` via `mytts_fx`), `prefers-contrast: more`, `forced-colors: active` e `@supports not (backdrop-filter: blur(1px))`.
+- **Cascata Tailwind v4 explícita e zero `!important`:** `@layer theme, base, foundation, surfaces, components, utilities;` na primeira linha de [`src/index.css`](src/index.css) e [`src/styles/ui-foundation.css`](src/styles/ui-foundation.css), com `data-mode="light"|"dark"`, `light-dark()`, scrollbars padronizadas (`@supports not (scrollbar-color: auto)`) e zero `@theme inline` cíclico.
 
 ---
 
@@ -53,9 +53,8 @@ Carregamento declarativo via Google Fonts em [`index.html`](index.html) com `fon
 
 | Papel | Família Canônica (`--font-*`) | Regras de Renderização e Uso |
 | :--- | :--- | :--- |
-| Display / Títulos | `'Outfit', 'Plus Jakarta Sans', sans-serif` | `h1`, `h2`, `h3` recebem exclusivamente `text-rendering: optimizeLegibility`, `text-wrap: balance` e `letter-spacing: -0.02em` |
-| Interface / Leitura | `'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif` | `html, body` usam `text-rendering: auto` para máxima performance de layout/INP; parágrafos e listas usam `text-wrap: pretty` |
-| Dados / Timers / Código | `'IBM Plex Mono', 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace` | Timers, durações e tokens com `font-variant-numeric: tabular-nums` |
+| Display / Interface / Leitura | `'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif` | `h1`–`h3` usam `text-wrap: balance`, `letter-spacing: -0.02em` e `optimizeLegibility`; `html, body` usam `text-rendering: auto` e `text-wrap: pretty` |
+| Dados / Timers / Código | `'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace` | Timers, durações e tokens com `font-variant-numeric: tabular-nums` |
 
 - **Ícones SVG (`GoogleIcon`):** Mapeados para vetores `lucide-react` (`strokeWidth={1.75}`) em [`src/components/GoogleIcon.tsx`](src/components/GoogleIcon.tsx). Ícones decorativos recebem `aria-hidden="true"`; ícones informativos recebem `role="img"` e `aria-label`. Fontes de ligatura e glifos Unicode soltos (`✓`, emojis em badges operacionais) são proibidos.
 

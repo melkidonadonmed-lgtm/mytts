@@ -75,9 +75,7 @@ export const ExportInteractionModal: React.FC<ExportInteractionModalProps> = ({
     }
   }, [messageWithVoices, selectedFormat]);
 
-  if (!isOpen || !messageWithVoices) return null;
-
-  const totalChunks = messageWithVoices.chunks.length;
+  const totalChunks = messageWithVoices?.chunks.length ?? 0;
 
   const handleCopyPreview = () => {
     navigator.clipboard.writeText(previewContent).catch((err) => console.warn('Clipboard error:', err));
@@ -87,6 +85,7 @@ export const ExportInteractionModal: React.FC<ExportInteractionModalProps> = ({
   };
 
   const handleConfirmExport = async () => {
+    if (!messageWithVoices) return;
     const timestampStr = new Date(messageWithVoices.timestamp).toISOString().slice(0, 10);
     const sanitizedTitle = messageWithVoices.userPrompt.slice(0, 24).replace(/[^a-zA-Z0-9]/g, '_');
 
@@ -196,139 +195,141 @@ export const ExportInteractionModal: React.FC<ExportInteractionModalProps> = ({
       {...({ closedby: 'any' } as Record<string, string>)}
       aria-busy={isExportingWav}
       aria-labelledby="modal-export-title"
-      className="m-auto w-[calc(100%-2rem)] max-w-2xl p-0 bg-transparent border-0 rounded-3xl shadow-2xl overflow-visible backdrop:bg-slate-950/80"
+      className="m-auto w-[calc(100%-2rem)] max-w-2xl p-0 glass-layer text-primary overflow-hidden"
     >
-      <div className="relative w-full card-matte rounded-3xl p-5 sm:p-6 overflow-y-auto max-h-[90vh] flex flex-col gap-4 animate-in zoom-in-95 duration-200">
-        {/* Header do Modal */}
-        <div className="flex items-start justify-between gap-3 border-b border-slate-800/80 pb-3.5">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-amber-400/15 border border-amber-400/30 flex items-center justify-center text-amber-400 shrink-0">
-              <GoogleIcon name="download" size={22} />
+      {isOpen && messageWithVoices && (
+        <div className="relative w-full p-5 sm:p-6 overflow-y-auto ui-scroller max-h-[90vh] flex flex-col gap-4">
+          {/* Header do Modal */}
+          <div className="flex items-start justify-between gap-3 border-b border-[var(--glass-rim)] pb-3.5">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-2xl bg-amber-400/15 border border-amber-400/30 flex items-center justify-center text-amber-400 shrink-0">
+                <GoogleIcon name="download" size={22} />
+              </div>
+              <div>
+                <h2 id="modal-export-title" className="text-base sm:text-lg font-bold text-primary font-display">
+                  Exportar Interação &amp; Inspecionar Formato
+                </h2>
+                <p className="text-xs text-secondary">
+                  Verifique a estrutura exata do formato abaixo antes de baixar ou copiar
+                </p>
+              </div>
             </div>
-            <div>
-              <h2 id="modal-export-title" className="text-base sm:text-lg font-bold text-primary font-display">
-                Exportar Interação &amp; Inspecionar Formato
-              </h2>
-              <p className="text-xs text-secondary">
-                Verifique a estrutura exata do formato abaixo antes de baixar ou copiar
-              </p>
-            </div>
-          </div>
 
-          <button
-            type="button"
-            onClick={onClose}
-            className="p-1.5 rounded-xl text-secondary hover:text-primary hover:bg-slate-800/60 cursor-pointer transition-colors"
-            aria-label="Fechar janela"
-          >
-            <GoogleIcon name="close" size={20} />
-          </button>
-        </div>
-
-        {/* Opções de Formato de Exportação */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-          {exportOptions.map((opt) => {
-            const isSelected = selectedFormat === opt.id;
-            return (
-              <button
-                key={opt.id}
-                type="button"
-                onClick={() => setSelectedFormat(opt.id)}
-                className={`p-3 rounded-2xl border transition-all cursor-pointer flex items-start justify-between gap-2.5 text-left ${
-                  isSelected
-                    ? 'card-matte-active'
-                    : 'bg-slate-950/50 border-slate-800/80 hover:border-slate-700'
-                }`}
-              >
-                <div className="flex items-start gap-2.5 min-w-0">
-                  <div
-                    className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 mt-0.5 ${
-                      isSelected
-                        ? 'btn-matte-amber text-white shadow-sm'
-                        : 'bg-slate-900 border border-slate-800 text-secondary'
-                    }`}
-                  >
-                    <GoogleIcon name={opt.icon} size={18} />
-                  </div>
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-1.5 flex-wrap">
-                      <span className="text-xs font-bold text-primary">
-                        {opt.title}
-                      </span>
-                      <span className="text-[10px] font-mono px-1.5 py-0.2 rounded bg-slate-900 text-amber-300 border border-slate-800 font-semibold">
-                        {opt.badge}
-                      </span>
-                    </div>
-                    <p className="text-[11px] text-secondary leading-snug mt-0.5 line-clamp-2">
-                      {opt.desc}
-                    </p>
-                  </div>
-                </div>
-              </button>
-            );
-          })}
-        </div>
-
-        {/* Prévia Ao Vivo do Formato de Exportação */}
-        <div className="flex flex-col gap-1.5">
-          <div className="flex items-center justify-between">
-            <span className="text-[11px] font-mono uppercase tracking-wider text-secondary font-semibold">
-              Prévia do Formato Gerado ({selectedFormat.toUpperCase()} · {totalChunks} chunks)
-            </span>
             <button
               type="button"
-              onClick={handleCopyPreview}
-              className="text-[11px] font-mono text-amber-300 hover:text-white flex items-center gap-1 cursor-pointer"
+              onClick={onClose}
+              className="min-h-11 min-w-11 inline-flex items-center justify-center rounded-xl text-secondary hover:text-primary hover:bg-slate-800/15 cursor-pointer transition-colors"
+              aria-label="Fechar janela"
             >
-              <GoogleIcon name={copiedPreview ? 'check' : 'content_copy'} size={14} />
-              <span>{copiedPreview ? 'Copiado!' : 'Copiar Texto'}</span>
+              <GoogleIcon name="close" size={20} />
             </button>
           </div>
-          <pre className="p-3 rounded-xl input-sunken text-[11px] font-mono tabular-nums text-primary overflow-x-auto max-h-40 leading-relaxed whitespace-pre">
-            {previewContent}
-          </pre>
-        </div>
 
-        {/* Rodapé com Botões de Ação */}
-        <div className="flex items-center justify-end gap-2.5 pt-2 border-t border-slate-800/80">
-          <button
-            type="button"
-            onClick={onClose}
-            className="px-4 py-2.5 rounded-xl text-xs font-semibold text-secondary hover:text-primary transition-colors cursor-pointer"
-          >
-            Cancelar
-          </button>
+          {/* Opções de Formato de Exportação */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            {exportOptions.map((opt) => {
+              const isSelected = selectedFormat === opt.id;
+              return (
+                <button
+                  key={opt.id}
+                  type="button"
+                  onClick={() => setSelectedFormat(opt.id)}
+                  className={`p-3 rounded-2xl border transition-[border-color,background-color,box-shadow] cursor-pointer flex items-start justify-between gap-2.5 text-left ${
+                    isSelected
+                      ? 'card-matte-active'
+                      : 'surface-flat border-[var(--border-subtle)] hover:border-[var(--border-hover)]'
+                  }`}
+                >
+                  <div className="flex items-start gap-2.5 min-w-0">
+                    <div
+                      className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 mt-0.5 ${
+                        isSelected
+                          ? 'btn-matte-amber text-white shadow-sm'
+                          : 'surface-inset border border-[var(--border-subtle)] text-secondary'
+                      }`}
+                    >
+                      <GoogleIcon name={opt.icon} size={18} />
+                    </div>
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-1.5 flex-wrap">
+                        <span className="text-xs font-bold text-primary">
+                          {opt.title}
+                        </span>
+                        <span className="text-[10px] font-mono px-1.5 py-0.2 rounded surface-inset text-amber-400 border border-[var(--border-subtle)] font-semibold">
+                          {opt.badge}
+                        </span>
+                      </div>
+                      <p className="text-[11px] text-secondary leading-snug mt-0.5 line-clamp-2">
+                        {opt.desc}
+                      </p>
+                    </div>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
 
-          <button
-            type="button"
-            disabled={isExportingWav}
-            onClick={handleConfirmExport}
-            className="btn-matte btn-matte-amber px-5 py-2.5 rounded-xl text-xs font-bold text-white flex items-center gap-2 shadow-lg active:translate-y-px transition-all cursor-pointer disabled:opacity-50"
-          >
-            <GoogleIcon
-              name={
-                isExportingWav
-                  ? 'progress_activity'
+          {/* Prévia Ao Vivo do Formato de Exportação */}
+          <div className="flex flex-col gap-1.5">
+            <div className="flex items-center justify-between">
+              <span className="text-[11px] font-mono uppercase tracking-wider text-secondary font-semibold">
+                Prévia do Formato Gerado ({selectedFormat.toUpperCase()} · {totalChunks} chunks)
+              </span>
+              <button
+                type="button"
+                onClick={handleCopyPreview}
+                className="text-[11px] font-mono text-amber-400 hover:text-primary flex items-center gap-1 cursor-pointer transition-colors"
+              >
+                <GoogleIcon name={copiedPreview ? 'check' : 'content_copy'} size={14} />
+                <span>{copiedPreview ? 'Copiado!' : 'Copiar Texto'}</span>
+              </button>
+            </div>
+            <pre className="p-3 rounded-xl glass-recessed text-[11px] font-mono tabular-nums text-primary overflow-x-auto ui-scroller max-h-40 leading-relaxed whitespace-pre">
+              {previewContent}
+            </pre>
+          </div>
+
+          {/* Rodapé com Botões de Ação */}
+          <div className="flex items-center justify-end gap-2.5 pt-2 border-t border-[var(--glass-rim)]">
+            <button
+              type="button"
+              onClick={onClose}
+              className="ui-btn glass-button--outline text-xs font-semibold text-secondary hover:text-primary cursor-pointer"
+            >
+              Cancelar
+            </button>
+
+            <button
+              type="button"
+              disabled={isExportingWav}
+              onClick={handleConfirmExport}
+              className="btn-matte btn-matte-amber px-5 py-2.5 rounded-xl text-xs font-bold text-white flex items-center gap-2 shadow-lg active:translate-y-px transition-[background-color,transform,box-shadow] cursor-pointer disabled:opacity-50"
+            >
+              <GoogleIcon
+                name={
+                  isExportingWav
+                    ? 'progress_activity'
+                    : selectedFormat === 'deck'
+                    ? 'bookmark_add'
+                    : 'download'
+                }
+                size={18}
+                filled={!isExportingWav}
+                className={isExportingWav ? 'animate-spin text-white' : 'text-white'}
+              />
+              <span>
+                {isExportingWav
+                  ? 'Sintetizando e Concatenando WAV...'
                   : selectedFormat === 'deck'
-                  ? 'bookmark_add'
-                  : 'download'
-              }
-              size={18}
-              filled={!isExportingWav}
-              className={isExportingWav ? 'animate-spin text-white' : 'text-white'}
-            />
-            <span>
-              {isExportingWav
-                ? 'Sintetizando e Concatenando WAV...'
-                : selectedFormat === 'deck'
-                ? 'Adicionar ao Deck'
-                : selectedFormat === 'wav-trilogy'
-                ? 'Baixar WAV da Trilogia'
-                : 'Confirmar e Baixar Arquivo'}
-            </span>
-          </button>
+                  ? 'Adicionar ao Deck'
+                  : selectedFormat === 'wav-trilogy'
+                  ? 'Baixar WAV da Trilogia'
+                  : 'Confirmar e Baixar Arquivo'}
+              </span>
+            </button>
+          </div>
         </div>
-      </div>
+      )}
     </dialog>
   );
 };

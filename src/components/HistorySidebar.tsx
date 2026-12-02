@@ -131,7 +131,7 @@ export const HistorySidebar: React.FC<HistorySidebarProps> = ({
       <aside
         aria-label="Histórico e Linha do Tempo de Sessões"
         data-open={isOpen ? 'true' : 'false'}
-        className={`fixed top-0 bottom-0 right-0 z-50 h-dvh max-h-dvh bg-slate-950 border-l border-slate-800 flex flex-col transition-[width,transform] duration-[220ms] ease-[cubic-bezier(0.2,0,0,1)] overflow-hidden ${
+        className={`fixed top-0 bottom-0 right-0 z-50 h-dvh max-h-dvh surface-flat border-l border-[var(--border-subtle)] flex flex-col transition-[width,transform] duration-[220ms] ease-[cubic-bezier(0.2,0,0,1)] overflow-hidden ${
           isOpen
             ? 'w-[320px] translate-x-0'
             : 'w-[320px] translate-x-full lg:w-0 lg:translate-x-0 lg:border-l-0'
@@ -139,7 +139,7 @@ export const HistorySidebar: React.FC<HistorySidebarProps> = ({
       >
         <div className="w-[320px] h-full flex flex-col shrink-0">
           {/* Header da Gaveta Direita */}
-          <div className="h-14 px-3.5 border-b border-slate-800 flex items-center justify-between shrink-0">
+          <div className="h-14 px-3.5 border-b border-[var(--border-subtle)] flex items-center justify-between shrink-0">
             <div className="flex items-center gap-2 min-w-0">
               <div className="w-7 h-7 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400 shrink-0">
                 <GoogleIcon name="history" size={16} />
@@ -147,9 +147,9 @@ export const HistorySidebar: React.FC<HistorySidebarProps> = ({
               <div className="min-w-0">
                 <div className="flex items-center gap-1.5">
                   <h2 className="text-xs font-extrabold text-primary font-display truncate">
-                    Histórico & Sessões
+                    Histórico &amp; Sessões
                   </h2>
-                  <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-900 border border-slate-800 text-amber-300 tabular-nums">
+                  <span className="text-[10px] font-mono px-1.5 py-0.5 rounded surface-inset border border-[var(--border-subtle)] text-amber-400 tabular-nums">
                     {items.length}
                   </span>
                 </div>
@@ -176,7 +176,7 @@ export const HistorySidebar: React.FC<HistorySidebarProps> = ({
                 onClick={onClose}
                 aria-label="Recolher histórico lateral (Ctrl + H)"
                 title="Recolher histórico lateral (Ctrl + H)"
-                className="p-1.5 rounded-xl text-secondary hover:text-primary hover:bg-slate-800/70 transition-colors cursor-pointer"
+                className="p-1.5 rounded-xl text-secondary hover:text-primary hover:bg-slate-800/15 transition-colors cursor-pointer"
               >
                 <GoogleIcon name="panel_right_close" size={18} />
               </button>
@@ -184,12 +184,12 @@ export const HistorySidebar: React.FC<HistorySidebarProps> = ({
           </div>
 
           {/* Busca Local + Abas de Escopo */}
-          <div className="p-3 border-b border-slate-800/80 space-y-2.5 shrink-0 bg-slate-900/40">
+          <div className="p-3 border-b border-[var(--border-subtle)] space-y-2.5 shrink-0 surface-inset">
             <div className="relative">
               <GoogleIcon
                 name="search"
                 size={15}
-                className="text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+                className="text-secondary absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
               />
               <input
                 type="search"
@@ -197,14 +197,14 @@ export const HistorySidebar: React.FC<HistorySidebarProps> = ({
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Filtrar sessões, idiomas ou voz..."
                 aria-label="Filtrar histórico de sessões"
-                className="w-full pl-8 pr-3 py-1.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-primary placeholder:text-slate-500 focus:outline-none focus:border-amber-500/50"
+                className="w-full pl-8 pr-3 py-1.5 glass-recessed text-xs text-primary"
               />
             </div>
 
             <div
               role="tablist"
               aria-label="Filtrar por categoria de histórico"
-              className="grid grid-cols-4 gap-1 p-1 rounded-xl bg-slate-950 border border-slate-800/80"
+              className="grid grid-cols-4 gap-1 p-1 rounded-xl surface-flat border border-[var(--border-subtle)]"
             >
               {(
                 [
@@ -222,7 +222,7 @@ export const HistorySidebar: React.FC<HistorySidebarProps> = ({
                   onClick={() => setScope(tab.id)}
                   className={`py-1 rounded-lg text-[10px] font-bold transition-colors cursor-pointer ${
                     scope === tab.id
-                      ? 'bg-amber-500/20 text-amber-300 border border-amber-500/35'
+                      ? 'card-matte-active text-amber-400'
                       : 'text-secondary hover:text-primary'
                   }`}
                 >
@@ -233,14 +233,14 @@ export const HistorySidebar: React.FC<HistorySidebarProps> = ({
           </div>
 
           {/* Lista Agrupada Temporalmente */}
-          <div className="flex-1 overflow-y-auto overscroll-contain p-3 space-y-4">
+          <div className="flex-1 overflow-y-auto ui-scroller p-3 space-y-4">
             {groupedSections.length === 0 ? (
               <div className="py-10 px-4 text-center space-y-2">
-                <div className="w-10 h-10 rounded-2xl bg-slate-900 border border-slate-800 text-slate-500 flex items-center justify-center mx-auto">
+                <div className="w-10 h-10 rounded-2xl surface-inset border border-[var(--border-subtle)] text-tertiary flex items-center justify-center mx-auto">
                   <GoogleIcon name="history" size={20} />
                 </div>
                 <p className="text-xs font-bold text-secondary">Nenhum registro encontrado</p>
-                <p className="text-[11px] text-slate-500">
+                <p className="text-[11px] text-tertiary">
                   Suas conversas do Chat Poliglota, roteiros de Debate e Flashcards aparecerão aqui.
                 </p>
               </div>
@@ -248,10 +248,10 @@ export const HistorySidebar: React.FC<HistorySidebarProps> = ({
               groupedSections.map((group) => (
                 <div key={group.label} className="space-y-1.5">
                   <div className="flex items-center justify-between px-1">
-                    <span className="text-[10px] font-mono uppercase tracking-wider text-slate-400 font-bold">
+                    <span className="text-[10px] font-mono uppercase tracking-wider text-secondary font-bold">
                       {group.label}
                     </span>
-                    <span className="text-[10px] font-mono text-slate-500 tabular-nums">
+                    <span className="text-[10px] font-mono text-tertiary tabular-nums">
                       {group.entries.length}
                     </span>
                   </div>
@@ -274,7 +274,7 @@ export const HistorySidebar: React.FC<HistorySidebarProps> = ({
                           className={`p-2.5 rounded-2xl border transition-colors ${
                             isActive
                               ? 'card-matte-active border-amber-500/40'
-                              : 'card-matte border-slate-800/80 hover:border-slate-700'
+                              : 'card-matte border-[var(--border-subtle)] hover:border-[var(--border-hover)]'
                           }`}
                         >
                           {isEditing ? (
@@ -288,7 +288,7 @@ export const HistorySidebar: React.FC<HistorySidebarProps> = ({
                                   if (e.key === 'Escape') setEditingId(null);
                                 }}
                                 aria-label="Novo título do item"
-                                className="w-full px-2.5 py-1 rounded-lg bg-slate-950 border border-amber-500/50 text-xs text-white focus:outline-none"
+                                className="w-full px-2.5 py-1 glass-recessed text-xs text-primary"
                               />
                               <div className="flex items-center justify-end gap-1.5">
                                 <button
@@ -301,7 +301,7 @@ export const HistorySidebar: React.FC<HistorySidebarProps> = ({
                                 <button
                                   type="button"
                                   onClick={() => setEditingId(null)}
-                                  className="px-2 py-0.5 rounded bg-slate-800 text-slate-300 text-[10px] font-bold cursor-pointer"
+                                  className="px-2 py-0.5 rounded btn-matte-dark text-secondary hover:text-primary text-[10px] font-bold cursor-pointer"
                                 >
                                   Cancelar
                                 </button>
@@ -318,7 +318,7 @@ export const HistorySidebar: React.FC<HistorySidebarProps> = ({
                                   className={`mt-0.5 w-7 h-7 rounded-xl flex items-center justify-center shrink-0 ${
                                     isActive
                                       ? 'btn-matte-amber text-white'
-                                      : 'bg-slate-900 text-secondary border border-slate-800'
+                                      : 'surface-inset text-secondary border border-[var(--border-subtle)]'
                                   }`}
                                 >
                                   <GoogleIcon name={iconName} size={15} />
@@ -329,7 +329,7 @@ export const HistorySidebar: React.FC<HistorySidebarProps> = ({
                                     <span className="text-xs font-bold text-primary truncate font-display">
                                       {item.title}
                                     </span>
-                                    <span className="text-[10px] font-mono text-slate-400 shrink-0 tabular-nums">
+                                    <span className="text-[10px] font-mono text-secondary shrink-0 tabular-nums">
                                       {formatRelativeTime(item.updatedAt)}
                                     </span>
                                   </div>
@@ -340,20 +340,20 @@ export const HistorySidebar: React.FC<HistorySidebarProps> = ({
                               </button>
 
                               {/* Rodapé de Metadados + Ações Rápidas */}
-                              <div className="mt-2 pt-1.5 border-t border-slate-800/60 flex items-center justify-between gap-1">
+                              <div className="mt-2 pt-1.5 border-t border-[var(--border-subtle)] flex items-center justify-between gap-1">
                                 <div className="flex items-center gap-1 min-w-0 overflow-hidden">
                                   {item.languages.length > 0 && (
-                                    <span className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30 font-bold shrink-0">
+                                    <span className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-400 border border-amber-500/30 font-bold shrink-0">
                                       {item.languages.join(' · ')}
                                     </span>
                                   )}
                                   {item.voiceId && (
-                                    <span className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-slate-900 text-slate-300 border border-slate-800 truncate">
+                                    <span className="text-[9px] font-mono px-1.5 py-0.5 rounded surface-inset text-secondary border border-[var(--border-subtle)] truncate">
                                       {item.voiceId}
                                     </span>
                                   )}
                                   {item.originMode && (
-                                    <span className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-cyan-500/10 text-cyan-300 border border-cyan-500/20 uppercase shrink-0">
+                                    <span className="text-[9px] font-mono px-1.5 py-0.5 rounded surface-inset text-primary border border-[var(--border-subtle)] uppercase shrink-0">
                                       {item.originMode}
                                     </span>
                                   )}
@@ -370,7 +370,7 @@ export const HistorySidebar: React.FC<HistorySidebarProps> = ({
                                         className={`p-1 rounded-lg transition-colors cursor-pointer ${
                                           item.pinned
                                             ? 'text-amber-400 bg-amber-500/15'
-                                            : 'text-slate-400 hover:text-white hover:bg-slate-800'
+                                            : 'text-secondary hover:text-primary hover:bg-slate-800/15'
                                         }`}
                                       >
                                         <GoogleIcon name="pin" size={13} filled={item.pinned} />
@@ -380,7 +380,7 @@ export const HistorySidebar: React.FC<HistorySidebarProps> = ({
                                         onClick={() => startRename(item)}
                                         aria-label="Renomear sessão"
                                         title="Renomear sessão"
-                                        className="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors cursor-pointer"
+                                        className="p-1 rounded-lg text-secondary hover:text-primary hover:bg-slate-800/15 transition-colors cursor-pointer"
                                       >
                                         <GoogleIcon name="edit" size={13} />
                                       </button>
@@ -391,7 +391,7 @@ export const HistorySidebar: React.FC<HistorySidebarProps> = ({
                                     onClick={() => downloadHistoryItemContent(item, 'md')}
                                     aria-label="Exportar como Markdown"
                                     title="Exportar como Markdown (.md)"
-                                    className="p-1 rounded-lg text-slate-400 hover:text-cyan-300 hover:bg-slate-800 transition-colors cursor-pointer"
+                                    className="p-1 rounded-lg text-secondary hover:text-primary hover:bg-slate-800/15 transition-colors cursor-pointer"
                                   >
                                     <GoogleIcon name="download" size={13} />
                                   </button>
@@ -400,7 +400,7 @@ export const HistorySidebar: React.FC<HistorySidebarProps> = ({
                                     onClick={() => onDeleteItem(item)}
                                     aria-label="Excluir registro"
                                     title="Excluir registro"
-                                    className="p-1 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-rose-950/40 transition-colors cursor-pointer"
+                                    className="p-1 rounded-lg text-secondary hover:text-rose-400 hover:bg-rose-500/15 transition-colors cursor-pointer"
                                   >
                                     <GoogleIcon name="delete" size={13} />
                                   </button>
@@ -418,7 +418,7 @@ export const HistorySidebar: React.FC<HistorySidebarProps> = ({
           </div>
 
           {/* Rodapé da Gaveta Direita: Status de Sincronização + Limpeza Segura */}
-          <div className="p-3 border-t border-slate-800 bg-slate-900/60 space-y-2 shrink-0">
+          <div className="p-3 border-t border-[var(--border-subtle)] surface-inset space-y-2 shrink-0">
             <div className="flex items-center justify-between text-[10px] font-mono">
               <span className="flex items-center gap-1.5 text-secondary">
                 <GoogleIcon
@@ -439,7 +439,7 @@ export const HistorySidebar: React.FC<HistorySidebarProps> = ({
                 <button
                   type="button"
                   onClick={() => setConfirmClear(true)}
-                  className="w-full py-1.5 px-3 rounded-xl bg-rose-950/40 hover:bg-rose-900/50 text-rose-300 border border-rose-500/25 text-[11px] font-bold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                  className="w-full py-1.5 px-3 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/25 text-[11px] font-bold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
                 >
                   <GoogleIcon name="delete" size={14} />
                   <span>Limpar Histórico Não Fixado</span>
@@ -459,7 +459,7 @@ export const HistorySidebar: React.FC<HistorySidebarProps> = ({
                   <button
                     type="button"
                     onClick={() => setConfirmClear(false)}
-                    className="py-1.5 px-2.5 rounded-lg bg-slate-800 text-slate-300 text-[11px] font-bold cursor-pointer"
+                    className="py-1.5 px-2.5 rounded-lg btn-matte-dark text-secondary hover:text-primary text-[11px] font-bold cursor-pointer"
                   >
                     Cancelar
                   </button>

@@ -128,7 +128,7 @@ test('Suite 13: Soft UI v8.0.0 — FSM Determinística (AUDIT-STATE-01/02) e Tok
   const span8 = getBentoSpanClass(8);
 
   // 3. ASSERT
-  assert.strictEqual(DESIGN_SYSTEM_VERSION, '8.1.0');
+  assert.strictEqual(DESIGN_SYSTEM_VERSION, '9.0.0');
   assert.strictEqual(stateIdle, 'idle');
   assert.strictEqual(stateEmpty, 'empty');
   assert.strictEqual(stateLoading, 'loading');
@@ -1065,7 +1065,7 @@ function stripCodeComments(content: string, isCss: boolean): string {
   return withoutBlockComments.replace(/(^|\s)\/\/.*$/gm, '');
 }
 
-test('Suite 25: Auditoria Estática SSOT v8.0.0 — Zero Blur, Anti-Cobalto, Anti-Whiteout, Zero XSS & A11y Semântica', () => {
+test('Suite 25: Auditoria Estática SSOT v9.0.0 — Scoped Glassmorphism, Layer Order, Anti-Cobalto, Zero XSS & A11y Semântica', () => {
   const srcDir = path.resolve(process.cwd(), 'src');
   const files = collectSrcFiles(srcDir);
   assert.ok(files.length > 0, 'src directory must contain source files');
@@ -1078,12 +1078,19 @@ test('Suite 25: Auditoria Estática SSOT v8.0.0 — Zero Blur, Anti-Cobalto, Ant
     const stripped = stripCodeComments(raw, isCss);
     const relPath = path.relative(process.cwd(), filePath).replace(/\\/g, '/');
 
-    // AUDIT-VIS-01: Zero glassmorphism blur and zero forbidden cobalt hexes
+    // AUDIT-VIS-01: Scoped glassmorphism blur permitted EXCLUSIVELY inside src/styles/ui-glass.css
     assert.strictEqual(
-      /backdrop-blur|backdrop-filter\s*:\s*blur/i.test(stripped),
+      /backdrop-blur/i.test(stripped),
       false,
-      `Forbidden blur found in ${relPath}`
+      `Ad-hoc Tailwind backdrop-blur found in ${relPath}`
     );
+    if (relPath !== 'src/styles/ui-glass.css') {
+      assert.strictEqual(
+        /backdrop-filter\s*:\s*blur/i.test(stripped),
+        false,
+        `Forbidden backdrop-filter blur found outside ui-glass.css in ${relPath}`
+      );
+    }
     const lower = stripped.toLowerCase();
     for (const hex of forbiddenCobalt) {
       assert.strictEqual(lower.includes(hex), false, `Forbidden cobalt ${hex} found in ${relPath}`);
@@ -1118,6 +1125,29 @@ test('Suite 25: Auditoria Estática SSOT v8.0.0 — Zero Blur, Anti-Cobalto, Ant
         `Focus-disrupting order-* utility found on interactive control in ${relPath}`
       );
     }
+  }
+
+  // AUDIT-VIS-02: ui-foundation.css & ui-glass.css mandatory resilience & cascade contracts
+  const foundationCss = fs.readFileSync(path.join(srcDir, 'styles/ui-foundation.css'), 'utf-8');
+  assert.ok(
+    foundationCss.includes('@layer theme, base, foundation, surfaces, components, utilities;'),
+    'ui-foundation.css must declare Tailwind v4 compatible @layer cascade order'
+  );
+  assert.ok(
+    foundationCss.includes('@supports not (scrollbar-color: auto)'),
+    'ui-foundation.css must guard legacy ::-webkit-scrollbar inside @supports not (scrollbar-color: auto)'
+  );
+
+  const glassCss = fs.readFileSync(path.join(srcDir, 'styles/ui-glass.css'), 'utf-8');
+  for (const requiredToken of [
+    'backdrop-filter: blur',
+    '@supports not (backdrop-filter: blur(1px))',
+    'prefers-reduced-transparency: reduce',
+    'data-fx="reduced"',
+    'prefers-contrast: more',
+    'forced-colors: active',
+  ]) {
+    assert.ok(glassCss.includes(requiredToken), `ui-glass.css missing mandatory fallback: ${requiredToken}`);
   }
 
   // AUDIT-VIS-01: Zero #ffffff !important background overrides in src/index.css

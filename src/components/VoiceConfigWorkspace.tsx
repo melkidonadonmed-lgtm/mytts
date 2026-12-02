@@ -108,14 +108,14 @@ export const VoiceConfigWorkspace: React.FC<VoiceConfigWorkspaceProps> = ({
   return (
     <div className="flex-1 flex flex-col w-full min-w-0">
       {/* Sub-header de Navegação Horizontal das Vozes (Mobile já usa faixa contextual no MobileAppHeader) */}
-      <div className="hidden lg:block w-full border-b border-slate-800/80 bg-slate-950/40 sticky top-0 z-20">
+      <div className="hidden lg:block w-full glass-acrylic rounded-none border-x-0 border-t-0 sticky top-0 z-20">
         <div className="max-w-[1440px] mx-auto px-3 sm:px-6 lg:px-8 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-center gap-2 min-w-0">
             {onOpenPolyglotTab && (
               <button
                 type="button"
                 onClick={onOpenPolyglotTab}
-                className="btn-compact-touch p-1.5 rounded-lg text-secondary hover:text-primary hover:bg-slate-800/60 transition-colors cursor-pointer shrink-0"
+                className="btn-compact-touch p-1.5 rounded-lg text-secondary hover:text-primary hover:bg-slate-800/15 transition-colors cursor-pointer shrink-0"
                 title="Voltar ao Chat Poliglota"
                 aria-label="Voltar ao Chat Poliglota"
               >
@@ -130,7 +130,7 @@ export const VoiceConfigWorkspace: React.FC<VoiceConfigWorkspaceProps> = ({
           <div
             role="tablist"
             aria-label="Sub-módulos de Configuração de Vozes"
-            className="tabsOverflowContainer items-center p-1 rounded-2xl surface-inset border border-slate-800 no-scrollbar"
+            className="tabsOverflowContainer items-center p-1 rounded-2xl surface-inset border border-[var(--border-subtle)] no-scrollbar"
           >
             {SUB_TABS.map((tab, idx) => {
               const isActive = activeSubTab === tab.id;
@@ -150,10 +150,10 @@ export const VoiceConfigWorkspace: React.FC<VoiceConfigWorkspaceProps> = ({
                     voiceTabRefs.current[idx]?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
                   }}
                   onKeyDown={(e) => handleTabKeyDown(idx, e)}
-                  className={`min-h-[44px] px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-2 cursor-pointer transition-all whitespace-nowrap shrink-0 border-b-2 ${
+                  className={`min-h-[44px] px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-2 cursor-pointer transition-colors whitespace-nowrap shrink-0 border-b-2 ${
                     isActive
-                      ? 'border-amber-400 bg-amber-500/15 text-amber-300 shadow-sm'
-                      : 'border-transparent text-secondary hover:text-primary hover:bg-slate-800/40'
+                      ? 'border-amber-400 bg-amber-500/15 text-amber-400 shadow-sm'
+                      : 'border-transparent text-secondary hover:text-primary hover:bg-slate-800/15'
                   }`}
                 >
                   <GoogleIcon
@@ -166,8 +166,8 @@ export const VoiceConfigWorkspace: React.FC<VoiceConfigWorkspaceProps> = ({
                   <span
                     className={`text-[10px] font-mono px-1.5 py-0.2 rounded border tabular-nums ${
                       isActive
-                        ? 'bg-amber-500/20 text-amber-200 border-amber-500/40 font-bold'
-                        : 'bg-slate-900 text-secondary border-slate-800'
+                        ? 'bg-amber-500/20 text-amber-400 border-amber-500/40 font-bold'
+                        : 'surface-flat text-secondary border-[var(--border-subtle)]'
                     }`}
                   >
                     {tab.badge}

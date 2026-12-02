@@ -1,0 +1,287 @@
+/* ==========================================================================
+   MYTTS STUDIO — SCOPED GLASSMORPHISM KIT (ui-glassmorphism v9.0.0)
+   Sole module permitted to declare backdrop-filter: blur(...) across src/.
+   Budget: <= 3 simultaneous blurred planes (Header, Floating Dock, Active Overlay).
+   ========================================================================== */
+
+@layer theme {
+  :root {
+    --glass-canvas: light-dark(oklch(0.945 0.01 248), oklch(0.145 0.014 258));
+    --glass-surface: light-dark(oklch(0.985 0.005 248 / 0.68), oklch(0.21 0.018 260 / 0.62));
+    --glass-surface-strong: light-dark(oklch(0.985 0.005 248 / 0.82), oklch(0.21 0.018 260 / 0.76));
+    --glass-scrim: light-dark(oklch(0.985 0.005 248 / 0.88), oklch(0.185 0.018 260 / 0.84));
+    --glass-rim: light-dark(oklch(0.24 0.02 252 / 0.14), oklch(1 0 0 / 0.16));
+    --glass-border-control: light-dark(oklch(0.50 0.02 255), oklch(0.55 0.02 256));
+    --glass-specular-top: light-dark(oklch(1 0 0 / 0.88), oklch(1 0 0 / 0.22));
+    --glass-recessed: light-dark(oklch(0.90 0.012 248 / 0.82), oklch(0.125 0.014 260 / 0.80));
+    --glass-text-primary: var(--text-primary);
+    --glass-text-muted: var(--text-secondary);
+    --glass-accent: var(--brand-accent);
+    --glass-on-accent: var(--text-on-accent);
+    --glass-blur-pure: 14px;
+    --glass-blur-acrylic: 16px;
+    --glass-saturate: 1.4;
+    --glass-fallback-solid: light-dark(oklch(0.968 0.006 250), oklch(0.195 0.018 262));
+  }
+}
+
+@layer surfaces {
+  :where(.surfaceCard.surface-glass),
+  .glass-pure {
+    position: relative;
+    color: var(--glass-text-primary);
+    background-color: var(--glass-surface);
+    border: 1px solid var(--glass-rim);
+    border-radius: var(--ui-radius-lg, 1.25rem);
+    -webkit-backdrop-filter: blur(var(--glass-blur-pure)) saturate(1.25);
+    backdrop-filter: blur(var(--glass-blur-pure)) saturate(1.25);
+    box-shadow:
+      inset 0 1px 0 var(--glass-specular-top),
+      0 1px 2px oklch(0.08 0.015 260 / 0.10),
+      0 14px 34px oklch(0.08 0.02 255 / 0.16);
+  }
+
+  .glass-acrylic {
+    position: relative;
+    color: var(--glass-text-primary);
+    background-color: var(--glass-surface-strong);
+    border: 1px solid var(--glass-rim);
+    border-radius: var(--ui-radius-lg, 1.25rem);
+    -webkit-backdrop-filter: blur(var(--glass-blur-acrylic)) saturate(var(--glass-saturate));
+    backdrop-filter: blur(var(--glass-blur-acrylic)) saturate(var(--glass-saturate));
+    box-shadow:
+      inset 0 1px 0 var(--glass-specular-top),
+      0 2px 6px light-dark(oklch(0.2 0.02 255 / 0.07), oklch(0.08 0.015 260 / 0.12)),
+      0 14px 32px light-dark(oklch(0.2 0.02 255 / 0.10), oklch(0.08 0.02 255 / 0.22));
+    overflow: visible;
+  }
+
+  .lg-glass-acrylic {
+    position: relative;
+    color: var(--glass-text-primary);
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--ui-radius-lg, 1.25rem);
+    box-shadow: var(--shadow-elevation-2);
+  }
+
+  @media (min-width: 64rem) {
+    .lg-glass-acrylic {
+      background-color: var(--glass-surface-strong);
+      border-color: var(--glass-rim);
+      -webkit-backdrop-filter: blur(var(--glass-blur-acrylic)) saturate(var(--glass-saturate));
+      backdrop-filter: blur(var(--glass-blur-acrylic)) saturate(var(--glass-saturate));
+      box-shadow:
+        inset 0 1px 0 var(--glass-specular-top),
+        0 2px 6px light-dark(oklch(0.2 0.02 255 / 0.07), oklch(0.08 0.015 260 / 0.12)),
+        0 14px 32px light-dark(oklch(0.2 0.02 255 / 0.10), oklch(0.08 0.02 255 / 0.22));
+    }
+  }
+
+  .glass-scrim {
+    background-color: var(--glass-scrim);
+    border-radius: var(--ui-radius-md, 0.875rem);
+  }
+
+  .glass-dock {
+    background-color: var(--glass-scrim);
+    color: var(--glass-text-primary);
+    border: 1px solid var(--glass-rim);
+    border-radius: var(--ui-radius-lg, 1.25rem);
+    -webkit-backdrop-filter: blur(var(--glass-blur-acrylic)) saturate(var(--glass-saturate));
+    backdrop-filter: blur(var(--glass-blur-acrylic)) saturate(var(--glass-saturate));
+    box-shadow:
+      inset 0 1px 0 var(--glass-specular-top),
+      0 2px 4px oklch(0.08 0.015 260 / 0.10),
+      0 18px 40px oklch(0.08 0.02 255 / 0.24);
+  }
+
+  .glass-layer {
+    background-color: var(--glass-scrim);
+    color: var(--glass-text-primary);
+    border: 1px solid var(--glass-rim);
+    border-radius: var(--ui-radius-lg, 1.25rem);
+    -webkit-backdrop-filter: blur(var(--glass-blur-acrylic)) saturate(var(--glass-saturate));
+    backdrop-filter: blur(var(--glass-blur-acrylic)) saturate(var(--glass-saturate));
+    box-shadow:
+      inset 0 1px 0 var(--glass-specular-top),
+      0 24px 64px oklch(0.06 0.02 255 / 0.34);
+  }
+
+  .glass-recessed {
+    background-color: var(--glass-recessed);
+    border: 1px solid var(--glass-border-control);
+    border-radius: var(--ui-radius-md, 0.875rem);
+    color: var(--glass-text-primary);
+    box-shadow:
+      inset 0 2px 4px oklch(0.08 0.015 260 / 0.18),
+      inset 0 -1px 0 color-mix(in oklab, var(--glass-specular-top) 45%, transparent);
+    outline: none;
+    transition:
+      border-color var(--duration-fast, 140ms) var(--ease-spring, ease-out),
+      box-shadow var(--duration-fast, 140ms) var(--ease-spring, ease-out);
+  }
+
+  .glass-recessed::placeholder {
+    color: var(--glass-text-muted);
+  }
+
+  .glass-recessed:focus,
+  .glass-recessed:focus-visible {
+    border-color: var(--brand-accent);
+    box-shadow:
+      inset 0 2px 4px oklch(0.08 0.015 260 / 0.18),
+      0 0 0 2px color-mix(in oklab, var(--brand-accent) 28%, transparent);
+  }
+
+  .glass-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-block-size: var(--control-h, 2.75rem);
+    min-inline-size: var(--target-min, 2.75rem);
+    padding: 0.55rem 1rem;
+    border-radius: var(--ui-radius-md, 0.875rem);
+    border: 1px solid var(--glass-border-control);
+    background-color: var(--glass-surface-strong);
+    color: var(--glass-text-primary);
+    font-weight: 600;
+    touch-action: manipulation;
+    box-shadow:
+      inset 0 1px 0 var(--glass-specular-top),
+      0 1px 2px oklch(0.08 0.015 260 / 0.10);
+    transition:
+      transform var(--duration-fast, 140ms) var(--ease-standard, ease-out),
+      background-color var(--duration-fast, 140ms) var(--ease-standard, ease-out),
+      border-color var(--duration-fast, 140ms) var(--ease-standard, ease-out);
+  }
+
+  .glass-button:hover {
+    background-color: color-mix(in oklab, var(--glass-surface-strong) 85%, var(--glass-accent) 15%);
+  }
+
+  .glass-button:active {
+    transform: scale(0.98) translateY(1px);
+  }
+
+  .glass-button--primary {
+    background-color: var(--btn-amber-bg);
+    color: var(--glass-on-accent);
+    border-color: transparent;
+    font-weight: 700;
+  }
+
+  .glass-button--primary:hover {
+    background-color: var(--btn-amber-hover);
+    color: var(--glass-on-accent);
+  }
+
+  .glass-button--outline {
+    background-color: transparent;
+    color: var(--glass-text-primary);
+    border: 1px solid var(--glass-border-control);
+    box-shadow: none;
+  }
+
+  .glass-button--outline:hover {
+    background-color: color-mix(in oklab, var(--glass-accent) 14%, transparent);
+    border-color: var(--glass-accent);
+  }
+
+  @supports not (backdrop-filter: blur(1px)) {
+    :where(.surfaceCard.surface-glass),
+    .glass-pure,
+    .glass-acrylic,
+    .lg-glass-acrylic,
+    .glass-dock,
+    .glass-layer {
+      background-color: var(--glass-fallback-solid);
+    }
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    :where(.surfaceCard.surface-glass),
+    .glass-pure,
+    .glass-acrylic,
+    .lg-glass-acrylic,
+    .glass-dock,
+    .glass-layer {
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+      background-color: var(--glass-fallback-solid);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .glass-button {
+      transition: none;
+    }
+  }
+
+  :root[data-fx="reduced"] :where(.surfaceCard.surface-glass),
+  :root[data-fx="reduced"] .glass-pure,
+  :root[data-fx="reduced"] .glass-acrylic,
+  :root[data-fx="reduced"] .lg-glass-acrylic,
+  :root[data-fx="reduced"] .glass-dock,
+  :root[data-fx="reduced"] .glass-layer {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background-color: var(--glass-fallback-solid);
+  }
+
+  @media (prefers-contrast: more) {
+    :where(.surfaceCard.surface-glass),
+    .glass-pure,
+    .glass-acrylic,
+    .lg-glass-acrylic,
+    .glass-dock,
+    .glass-recessed,
+    .glass-button,
+    .glass-button--outline,
+    .glass-layer {
+      border-color: var(--glass-text-primary);
+      background-color: var(--glass-fallback-solid);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+
+    .glass-button--primary {
+      background-color: var(--btn-amber-bg);
+      color: var(--glass-on-accent);
+      border: 2px solid var(--glass-text-primary);
+    }
+  }
+
+  @media (forced-colors: active) {
+    :where(.surfaceCard.surface-glass),
+    .glass-pure,
+    .glass-acrylic,
+    .lg-glass-acrylic,
+    .glass-dock,
+    .glass-recessed,
+    .glass-layer {
+      background-color: Canvas;
+      color: CanvasText;
+      border: 1px solid ButtonBorder;
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+      box-shadow: none;
+    }
+
+    .glass-button,
+    .glass-button--outline {
+      background-color: ButtonFace;
+      color: ButtonText;
+      border: 1px solid ButtonBorder;
+      box-shadow: none;
+    }
+
+    .glass-button--primary {
+      background-color: Highlight;
+      color: HighlightText;
+      border: 1px solid Highlight;
+      box-shadow: none;
+    }
+  }
+}

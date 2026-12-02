@@ -33,7 +33,7 @@ export const FloatingCardAudioController: React.FC<FloatingCardAudioControllerPr
   onSelectLanguage,
   isPlaying,
   isLoading,
-  isCached,
+  isCached: _isCached,
   isCachedByLang,
   onTogglePlay,
   onReplay,
@@ -72,11 +72,11 @@ export const FloatingCardAudioController: React.FC<FloatingCardAudioControllerPr
     <div
       data-state={isLoading ? 'loading' : isPlaying ? 'pressed' : 'idle'}
       aria-busy={isLoading}
-      className="w-full my-1 transition-all"
+      className="w-full my-1"
     >
-      {/* 1. PÍLULA DE PRODUTOR COMPACTA + LINHA ANIMADA (Sempre visível e limpa) */}
+      {/* 1. PÍLULA DE PRODUTOR COMPACTA + LINHA ANIMADA (Sólida — zero blur em feed rolável) */}
       <div
-        className={`card-matte px-3 py-2.5 md:py-2 flex flex-col md:flex-row md:items-center justify-between gap-2 transition-all ${
+        className={`card-matte px-3 py-2.5 md:py-2 flex flex-col md:flex-row md:items-center justify-between gap-2 transition-[border-radius,border-color,box-shadow] ${
           isExpanded ? 'rounded-t-2xl border-b-0' : 'rounded-2xl md:rounded-full shadow-md'
         }`}
       >
@@ -121,7 +121,7 @@ export const FloatingCardAudioController: React.FC<FloatingCardAudioControllerPr
                   type="button"
                   aria-pressed={isActive}
                   onClick={() => onSelectLanguage(lang)}
-                  className={`btn-compact-touch h-10 min-h-[40px] min-w-[40px] px-2.5 rounded-full text-[11px] font-bold inline-flex items-center justify-center gap-1 transition-all cursor-pointer ${
+                  className={`btn-compact-touch h-10 min-h-[40px] min-w-[40px] px-2.5 rounded-full text-[11px] font-bold inline-flex items-center justify-center gap-1 transition-colors cursor-pointer ${
                     isActive
                       ? 'btn-matte-amber text-white shadow-xs'
                       : 'text-secondary hover:text-primary'
@@ -149,14 +149,14 @@ export const FloatingCardAudioController: React.FC<FloatingCardAudioControllerPr
           <div className="flex-1 min-w-0 flex items-center gap-2 px-1">
             <div className="relative flex-1 h-2 rounded-full surface-inset overflow-hidden flex items-center">
               <div
-                className={`h-full rounded-full transition-all duration-150 ${
+                className={`h-full rounded-full transition-[width] duration-150 ${
                   isPlaying || isLoading
                     ? 'bg-gradient-to-r from-amber-500 via-emerald-400 to-amber-300 animate-pulse'
                     : 'bg-amber-500/70'
                 }`}
                 style={{
                   width: `${
-                    isPlaying || currentTime > 0 ? Math.max(8, progressPercent) : isCached ? 100 : 22
+                    isPlaying || currentTime > 0 ? Math.max(4, progressPercent) : 0
                   }%`,
                 }}
               />
@@ -174,13 +174,13 @@ export const FloatingCardAudioController: React.FC<FloatingCardAudioControllerPr
                 onClick={onPlaySequence}
                 disabled={isLoading}
                 title="Tocar os 3 idiomas em sequência (EN → IT → JA)"
-                className={`btn-compact-touch h-10 min-h-[40px] min-w-[40px] px-3 rounded-full text-[11px] font-semibold inline-flex items-center justify-center gap-1 cursor-pointer transition-all ${
+                className={`btn-compact-touch h-10 min-h-[40px] min-w-[40px] px-3 rounded-full text-[11px] font-semibold inline-flex items-center justify-center gap-1 cursor-pointer transition-colors ${
                   isPlayingSequence
                     ? 'bg-amber-500/20 text-amber-300 border border-amber-400/40 animate-pulse font-bold'
-                    : 'btn-matte-dark text-secondary hover:text-primary'
+                    : 'btn-matte-dark text-primary/90 hover:text-primary border border-[var(--border-subtle)]'
                 }`}
               >
-                <GoogleIcon name="queue_music" size={15} className="text-amber-400" />
+                <GoogleIcon name="queue_music" size={15} className="text-amber-500 dark:text-amber-400" />
                 <span className="hidden sm:inline">Trilogia</span>
                 {isPlayingSequence && sequenceStep && (
                   <span className="text-[10px] font-mono bg-amber-500 text-white px-1 rounded">
@@ -194,7 +194,7 @@ export const FloatingCardAudioController: React.FC<FloatingCardAudioControllerPr
               type="button"
               aria-expanded={isExpanded}
               onClick={() => setIsExpanded((prev) => !prev)}
-              className="btn-compact-touch h-10 min-h-[40px] min-w-[40px] px-3 rounded-full btn-matte-dark text-[11px] font-mono text-secondary hover:text-primary inline-flex items-center justify-center gap-1 cursor-pointer"
+              className="btn-compact-touch h-10 min-h-[40px] min-w-[40px] px-3 rounded-full btn-matte-dark text-[11px] font-mono text-primary/90 hover:text-primary border border-[var(--border-subtle)] inline-flex items-center justify-center gap-1 cursor-pointer"
               title={isExpanded ? 'Recolher para Linha Animada' : 'Expandir controles de Produtor'}
             >
               <GoogleIcon name={isExpanded ? 'expand_less' : 'tune'} size={15} className="text-amber-400" />
@@ -206,7 +206,7 @@ export const FloatingCardAudioController: React.FC<FloatingCardAudioControllerPr
 
       {/* 2. GAVETA EXPANDIDA DO PRODUTOR (Scrubber fino, Ritmo, Download WAV e Exportação) */}
       {isExpanded && (
-        <div className="card-matte rounded-b-2xl p-3.5 border-t border-slate-800/60 flex flex-col gap-3 animate-in fade-in">
+        <div className="card-matte rounded-b-2xl p-3.5 border-t border-[var(--border-subtle)] flex flex-col gap-3">
           {/* Scrubber de Precisão */}
           <div className="flex items-center gap-3 w-full">
             <span className="text-[11px] font-mono tabular-nums text-secondary w-9 text-right shrink-0">
@@ -276,7 +276,7 @@ export const FloatingCardAudioController: React.FC<FloatingCardAudioControllerPr
                   type="button"
                   aria-pressed={speed === s}
                   onClick={() => onChangeSpeed(s)}
-                  className={`btn-compact-touch px-2 py-0.5 text-[11px] rounded-lg font-mono tabular-nums cursor-pointer transition-all ${
+                  className={`btn-compact-touch px-2 py-0.5 text-[11px] rounded-lg font-mono tabular-nums cursor-pointer transition-colors ${
                     speed === s
                       ? 'btn-matte-amber text-white font-bold'
                       : 'text-secondary hover:text-primary'

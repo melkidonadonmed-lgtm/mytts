@@ -253,15 +253,12 @@ export const StudyArenaView: React.FC<StudyArenaViewProps> = ({
               <button
                 type="button"
                 onClick={onOpenChunksTab}
-                className="min-h-[40px] px-3 py-1.5 rounded-xl btn-matte-dark text-xs font-semibold text-secondary hover:text-primary border border-[var(--border-subtle)] flex items-center gap-1.5 cursor-pointer"
+                className="min-h-11 px-3 py-1.5 rounded-xl btn-matte-dark text-xs font-semibold text-secondary hover:text-primary border border-[var(--border-subtle)] flex items-center gap-1.5 cursor-pointer"
               >
-                <GoogleIcon name="bolt" size={15} className="text-amber-400" />
+                <GoogleIcon name="bolt" size={15} className="text-amber-500 dark:text-amber-400" />
                 <span>FastChunks</span>
               </button>
             )}
-            <span className="text-xs font-mono px-2.5 py-1.5 rounded-xl bg-amber-500/15 text-amber-300 border border-amber-500/30 font-bold">
-              Voz: {selectedVoice.name}
-            </span>
           </div>
         </div>
 
@@ -300,9 +297,9 @@ export const StudyArenaView: React.FC<StudyArenaViewProps> = ({
                   btn?.focus();
                   btn?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
                 }}
-                className={`min-h-[44px] px-4 py-2.5 text-xs font-bold flex items-center gap-2 transition-all cursor-pointer shrink-0 ${
+                className={`min-h-[44px] px-4 py-2.5 text-xs font-bold flex items-center gap-2 transition-colors cursor-pointer shrink-0 ${
                   isSelected
-                    ? 'text-amber-300 border-b-2 border-amber-400 font-extrabold'
+                    ? 'text-amber-700 dark:text-amber-300 border-b-2 border-amber-500 dark:border-amber-400 font-extrabold'
                     : 'text-secondary hover:text-primary border-b-2 border-transparent'
                 }`}
               >

@@ -573,35 +573,40 @@ export const AgentInputDock: React.FC<AgentInputDockProps> = ({
   // MODO LINHA ANIMADA COLAPSADA
   if (isCollapsedLine) {
     return (
-      <div className="sticky bottom-3 z-30 w-full max-w-2xl mx-auto px-4">
-        <div className="card-matte rounded-full px-4 py-2 shadow-2xl flex items-center justify-between gap-3 border border-[var(--border-control)]">
-          <button
-            type="button"
-            onClick={() => setIsCollapsedLine(false)}
-            className="min-h-11 flex-1 flex items-center gap-3 text-left cursor-pointer min-w-0"
-            title="Expandir Pílula de Chat"
-          >
-            <span className="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse shrink-0" />
-            <div className="flex-1 h-1.5 rounded-full surface-inset overflow-hidden">
-              <div className="h-full w-2/3 bg-gradient-to-r from-amber-500 via-emerald-400 to-amber-300 animate-pulse rounded-full" />
-            </div>
-            <span className="text-xs font-bold text-primary font-display truncate">
-              Abrir Pílula de Chat ({activeServiceLabel} · {activeVoiceName})
-            </span>
-          </button>
+      <div
+        className="sticky bottom-0 z-30 w-full bg-gradient-to-t from-[var(--surface-canvas)] via-[var(--surface-canvas)]/92 to-transparent pt-2 pb-3"
+        style={{ paddingBottom: 'max(env(safe-area-inset-bottom), 0.75rem)' }}
+      >
+        <div className="w-full max-w-2xl mx-auto px-3 sm:px-5">
+          <div className="glass-acrylic rounded-full px-4 py-2 flex items-center justify-between gap-3">
+            <button
+              type="button"
+              onClick={() => setIsCollapsedLine(false)}
+              className="min-h-11 flex-1 flex items-center gap-3 text-left cursor-pointer min-w-0"
+              title="Expandir Pílula de Chat"
+            >
+              <span className="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse shrink-0" />
+              <div className="flex-1 h-1.5 rounded-full surface-inset overflow-hidden">
+                <div className="h-full w-2/3 bg-gradient-to-r from-amber-500 via-emerald-400 to-amber-300 animate-pulse rounded-full" />
+              </div>
+              <span className="text-xs font-bold text-primary font-display truncate">
+                Abrir Pílula de Chat ({activeServiceLabel} · {activeVoiceName})
+              </span>
+            </button>
 
-          <button
-            type="button"
-            aria-label="Gemini Live"
-            onClick={() => {
-              setIsCollapsedLine(false);
-              void startWsOrFallbackVoice('agent');
-            }}
-            className="min-h-11 min-w-11 h-11 w-11 rounded-full btn-matte-dark flex items-center justify-center cursor-pointer shrink-0"
-            title="Iniciar conversa por voz no Gemini Live"
-          >
-            <GeminiLiveSymbol active={isLiveApiMode || isRecording || wsLiveState !== 'idle'} />
-          </button>
+            <button
+              type="button"
+              aria-label="Gemini Live"
+              onClick={() => {
+                setIsCollapsedLine(false);
+                void startWsOrFallbackVoice('agent');
+              }}
+              className="min-h-11 min-w-11 h-11 w-11 rounded-full btn-matte-dark flex items-center justify-center cursor-pointer shrink-0"
+              title="Iniciar conversa por voz no Gemini Live"
+            >
+              <GeminiLiveSymbol active={isLiveApiMode || isRecording || wsLiveState !== 'idle'} />
+            </button>
+          </div>
         </div>
       </div>
     );
@@ -611,10 +616,11 @@ export const AgentInputDock: React.FC<AgentInputDockProps> = ({
     <div
       data-state={isRecording ? 'pressed' : isLoading || isTranscribing ? 'loading' : 'idle'}
       aria-busy={isLoading || isTranscribing}
-      className="sticky bottom-3 z-30 w-full max-w-4xl mx-auto px-3 sm:px-5"
-      style={{ paddingBottom: 'max(env(safe-area-inset-bottom), 0.25rem)' }}
+      className="sticky bottom-0 z-30 w-full bg-gradient-to-t from-[var(--surface-canvas)] via-[var(--surface-canvas)]/92 to-transparent pt-2 pb-3"
+      style={{ paddingBottom: 'max(env(safe-area-inset-bottom), 0.75rem)' }}
     >
-      <div className="relative flex flex-col gap-2" ref={plusMenuRef}>
+      <div className="w-full max-w-4xl mx-auto px-2.5 sm:px-5">
+        <div className="relative flex flex-col gap-2" ref={plusMenuRef}>
         {isPlusMenuOpen && (
           <DockPlusMenu
             dockMode={dockMode}
@@ -679,7 +685,7 @@ export const AgentInputDock: React.FC<AgentInputDockProps> = ({
                     <span
                       key={i}
                       style={{ height: `${Math.max(25, b)}%` }}
-                      className="w-1 bg-emerald-400 rounded-full transition-all duration-75"
+                      className="w-1 bg-emerald-400 rounded-full transition-[height] duration-75"
                     />
                   ))}
                 </div>
@@ -726,7 +732,7 @@ export const AgentInputDock: React.FC<AgentInputDockProps> = ({
         {/* COMPOSITOR FLEX BAR */}
         <form
           onSubmit={handleSubmit}
-          className="flex flex-col gap-1.5 card-matte rounded-2xl sm:rounded-3xl px-3 py-2 sm:px-4 sm:py-2.5 shadow-2xl border border-[var(--border-control)] focus-within:border-amber-400/60 focus-within:ring-2 focus-within:ring-amber-400/20 transition-all"
+          className="flex flex-col gap-1.5 glass-acrylic rounded-2xl sm:rounded-3xl px-2.5 py-2 sm:px-4 sm:py-2.5 focus-within:border-amber-400/60 focus-within:ring-2 focus-within:ring-amber-400/20 transition-[border-color,box-shadow]"
         >
           <input
             id="dock-file-upload"
@@ -775,15 +781,15 @@ export const AgentInputDock: React.FC<AgentInputDockProps> = ({
             )}
           </div>
 
-          <div className="flex items-center justify-between gap-2 pt-1.5 border-t border-[var(--border-subtle)]">
-            <div className="flex items-center gap-1.5 min-w-0">
+          <div className="flex items-center justify-between gap-1.5 sm:gap-2 pt-1.5 border-t border-[var(--border-subtle)]">
+            <div className="flex items-center gap-1 sm:gap-1.5 min-w-0">
               <button
                 type="button"
                 aria-expanded={isPlusMenuOpen}
                 aria-label="Abrir menu de serviços e Estúdio de Criação"
                 onClick={() => setIsPlusMenuOpen((prev) => !prev)}
                 title="Adicionar ao Estúdio de Criação (Debate, Podcast, Bar, Jantar), trocar serviço ou anexar arquivo"
-                className={`min-h-11 min-w-11 h-11 w-11 rounded-full flex items-center justify-center shrink-0 cursor-pointer transition-all ${
+                className={`min-h-11 min-w-11 h-11 w-11 rounded-full flex items-center justify-center shrink-0 cursor-pointer transition-[transform,background-color,border-color] ${
                   isPlusMenuOpen
                     ? 'btn-matte-amber text-white rotate-45'
                     : 'btn-matte-dark text-primary hover:border-amber-400/50'
@@ -795,21 +801,21 @@ export const AgentInputDock: React.FC<AgentInputDockProps> = ({
               <button
                 type="button"
                 onClick={() => setIsPlusMenuOpen((prev) => !prev)}
-                className="btn-compact-touch inline-flex items-center gap-1 min-h-11 px-3.5 rounded-full surface-inset border border-[var(--border-subtle)] text-[11px] font-bold text-amber-300 hover:text-primary shrink-0 cursor-pointer transition-colors"
+                className="btn-compact-touch inline-flex items-center gap-1 min-h-11 px-2.5 sm:px-3.5 rounded-full surface-inset border border-[var(--border-subtle)] text-[11px] font-bold text-amber-700 dark:text-amber-300 hover:text-primary shrink-0 cursor-pointer transition-colors"
                 title="Serviço ativo (toque para mudar ou enviar ao Estúdio de Criação)"
               >
-                <span className="truncate max-w-[110px] sm:max-w-none">{activeServiceLabel}</span>
+                <span className="truncate max-w-[84px] sm:max-w-none">{activeServiceLabel}</span>
               </button>
             </div>
 
-            <div className="flex items-center gap-1.5 shrink-0">
+            <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
               <button
                 type="button"
                 aria-pressed={(isRecording && !isLiveApiMode) || wsLiveMode === 'transcribe'}
                 onClick={() => void startWsOrFallbackVoice('transcribe')}
                 title="Ditar pelo microfone"
                 aria-label="Ditar pelo microfone"
-                className={`min-h-11 min-w-11 h-11 w-11 rounded-full flex items-center justify-center shrink-0 transition-all cursor-pointer ${
+                className={`min-h-11 min-w-11 h-11 w-11 rounded-full flex items-center justify-center shrink-0 transition-[background-color,border-color,color,box-shadow] cursor-pointer ${
                   (isRecording && !isLiveApiMode) || wsLiveMode === 'transcribe'
                     ? 'bg-emerald-500 text-slate-950 font-bold shadow-md'
                     : 'btn-matte-dark text-secondary hover:text-primary'
@@ -824,7 +830,7 @@ export const AgentInputDock: React.FC<AgentInputDockProps> = ({
                 aria-pressed={isLiveApiMode || wsLiveMode === 'agent'}
                 onClick={() => void startWsOrFallbackVoice('agent')}
                 title="Gemini Live (Conversa por voz em tempo real com WebSocket e detecção de fala)"
-                className={`min-h-11 min-w-11 h-11 w-11 rounded-full flex items-center justify-center transition-all shrink-0 cursor-pointer border ${
+                className={`min-h-11 min-w-11 h-11 w-11 rounded-full flex items-center justify-center transition-[background-color,border-color,box-shadow] shrink-0 cursor-pointer border ${
                   isLiveApiMode || wsLiveMode === 'agent'
                     ? 'bg-emerald-500/20 border-emerald-400/60 shadow-md ring-2 ring-emerald-400/30'
                     : 'btn-matte-dark border-[var(--border-subtle)] hover:border-amber-400/50'
@@ -837,13 +843,13 @@ export const AgentInputDock: React.FC<AgentInputDockProps> = ({
                 type="submit"
                 disabled={!inputText.trim() || isLoading}
                 title="Enviar mensagem (Enter)"
-                className="btn-matte-amber min-h-11 h-11 px-4 rounded-full text-xs font-bold text-white shrink-0 disabled:opacity-45 transition-all cursor-pointer inline-flex items-center gap-1.5 shadow-sm"
+                className="btn-matte-amber min-h-11 h-11 w-11 sm:w-auto px-0 sm:px-4 justify-center rounded-full text-xs font-bold text-white shrink-0 disabled:bg-[var(--surface-inset)] disabled:text-[var(--text-secondary)] disabled:border-[var(--border-subtle)] disabled:shadow-none disabled:opacity-100 disabled:cursor-not-allowed transition-[background-color,opacity,transform] cursor-pointer inline-flex items-center gap-1.5 shadow-sm"
               >
                 {isLoading ? (
-                  <GoogleIcon name="progress_activity" size={18} className="animate-spin text-white" />
+                  <GoogleIcon name="progress_activity" size={18} className="animate-spin text-current" />
                 ) : (
                   <>
-                    <GoogleIcon name="arrow_upward" size={18} className="text-white" />
+                    <GoogleIcon name="arrow_upward" size={18} className="text-current" />
                     <span className="hidden sm:inline">
                       {detectedYoutubeUrl
                         ? 'Vídeo'
@@ -860,13 +866,14 @@ export const AgentInputDock: React.FC<AgentInputDockProps> = ({
                 onClick={() => setIsCollapsedLine(true)}
                 title="Recolher Pílula de Chat para Linha Animada"
                 aria-label="Recolher Pílula de Chat para Linha Animada"
-                className="btn-compact-touch min-h-11 min-w-11 h-11 w-11 rounded-full text-secondary hover:text-primary flex items-center justify-center shrink-0 cursor-pointer"
+                className="btn-compact-touch min-h-11 min-w-10 h-10 w-10 sm:min-w-11 sm:h-11 sm:w-11 rounded-full text-secondary hover:text-primary flex items-center justify-center shrink-0 cursor-pointer"
               >
                 <GoogleIcon name="minimize" size={16} />
               </button>
             </div>
           </div>
         </form>
+        </div>
       </div>
     </div>
   );

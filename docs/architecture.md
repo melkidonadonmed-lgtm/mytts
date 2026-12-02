@@ -23,7 +23,7 @@ mytts/
     hooks/                      # Session/history orchestration hooks
     server/                     # Backend SSOT (modelRegistry, geminiClient, authSession, validators, liveWsProxy, routes/)
     services/                   # Client API/WS clients and Firestore/local storage adapters
-    styles/                     # OKLCH 5-plane tokens (globals.css, theme.css)
+    styles/                     # Foundation, scoped glassmorphism & OKLCH tokens (ui-foundation.css, ui-glass.css, globals.css, theme.css)
     types/                      # Shared TypeScript 7 strict contracts
     utils/                      # Audio/WAV, prosody, soundtracks, live bridge, parsers, organizers
   tests/                        # Deterministic audio/security/organizer test suites
@@ -109,7 +109,7 @@ The following table records the foundational architecture decisions governing My
 | `ADR-001` Single-Source Model Registry | 2026-11-26 (`Accepted`) | Centralize all 7 active Gemini model IDs, cascades, and Gemini 4 config sanitization in `src/server/modelRegistry.ts` and `geminiClient.ts`. | Prevents retired model regressions (`2.5-*`/`3.1-*`) and Gemini 4 sampling parameter rejections; verified in `tests/audio-engine.test.ts`. |
 | `ADR-002` Server-Side Proxy & Zero-Trust Session | 2026-11-22 (`Accepted`) | Keep all AI credentials server-side; verify Google ID tokens via `google-auth-library` and issue HMAC-SHA256 `HttpOnly` cookies + single-use `/ws/live` tickets (`authSession.ts`). | Eliminates client secret exposure and `X-User-Id` spoofing; verified by `10/10` tests in `tests/auth-zero-trust.test.ts`. |
 | `ADR-003` Hybrid TTS + Client Playback Rate | 2026-11-26 (`Accepted`) | Synthesize canonical `1.0x` WAV (`gemini-3.8-flash-lite-tts` for chunks/short phrases `<= 220` chars; `gemini-3.8-flash-tts` for flagship audio) and control speed client-side via `playbackRate` + `preservesPitch = true`. | Maximizes cache hit rate and latency/cost efficiency while preventing prosodic distortion; verified across `Suite 14–28`. |
-| `ADR-004` OKLCH 5-Plane Tactile Matte SSOT | 2026-11-22 (`Accepted`) | Consolidate binary `obsidian`/`slate` themes via `light-dark()` in `src/styles/globals.css` (`DESIGN.md` v8.1.0), native `<dialog>` modals, and zero `!important` / `backdrop-filter`. | Eliminates theme drift and specificity bugs while preserving WCAG 2.2 AA contrast and `<= 600` line module caps. |
+| `ADR-004` UI Foundation + Scoped 3-Plane Glass SSOT | 2026-12-02 (`Accepted`) | Layer `ui-foundation.css` + scoped `ui-glass.css` (`<= 3` blurred chrome planes, `data-fx="reduced"`, `light-dark()` in `globals.css`, `DESIGN.md` v9.0.0) and mounted `<dialog>` top-layer exits (`closeTopLayer()`). | Preserves reading clarity on solid workspaces and WCAG 2.2 AA contrast while giving docks/modals optical glass depth and full reduced-transparency/motion fallbacks. |
 
 ## Persistent Data and Recovery
 

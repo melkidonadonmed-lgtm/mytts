@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import type { GoogleUserSession } from '../types/polyglot';
 import type { SoftUIThemePreset } from '../types';
+import type { VisualFxMode } from '../hooks/useThemeManager';
 import { SOFT_UI_PRESETS } from '../config/tokens';
 import { EXTERNAL_LINKS } from '../config/constants';
 import {
@@ -32,6 +33,8 @@ export interface UserSessionPopoverProps {
   onToggleTheme?: () => void;
   activePreset: SoftUIThemePreset;
   onSelectPreset?: (preset: SoftUIThemePreset) => void;
+  fxMode?: VisualFxMode;
+  onSelectFxMode?: (mode: VisualFxMode) => void;
   onOpenAuthModal: () => void;
   onSelectArchitecture?: () => void;
 }
@@ -49,6 +52,8 @@ export const UserSessionPopover: React.FC<UserSessionPopoverProps> = ({
   onToggleTheme,
   activePreset,
   onSelectPreset,
+  fxMode = 'full',
+  onSelectFxMode,
   onOpenAuthModal,
   onSelectArchitecture,
 }) => {
@@ -140,7 +145,7 @@ export const UserSessionPopover: React.FC<UserSessionPopoverProps> = ({
         <div
           role="dialog"
           aria-label="Preferências de Conta, Sincronização e Temas"
-          className={`fixed lg:absolute bottom-16 z-50 w-72 rounded-2xl card-matte p-3.5 shadow-2xl border border-[var(--border-subtle)] space-y-3 ${
+          className={`fixed lg:absolute bottom-16 z-50 w-[320px] max-w-[calc(100vw-1.5rem)] rounded-2xl glass-layer p-3.5 space-y-3 ${
             isCollapsed ? 'left-3 lg:left-[74px] lg:bottom-2' : 'left-3 right-3 lg:left-0 lg:bottom-16'
           }`}
         >
@@ -158,14 +163,14 @@ export const UserSessionPopover: React.FC<UserSessionPopoverProps> = ({
               <p className="text-[11px] font-mono text-secondary truncate">
                 {session.isGoogleAuthenticated
                   ? session.email
-                  : `Workspace Local (${session.uid})`}
+                  : `Workspace Local · ${session.uid.slice(0, 10)}`}
               </p>
             </div>
             <span
               className={`text-[10px] font-mono font-bold px-2 py-0.5 rounded-full border shrink-0 inline-flex items-center gap-1 ${
                 session.isGoogleAuthenticated
-                  ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
-                  : 'bg-amber-500/15 text-amber-300 border-amber-500/30'
+                  ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30'
+                  : 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30'
               }`}
             >
               <Cloud className="w-3 h-3" />
@@ -177,10 +182,10 @@ export const UserSessionPopover: React.FC<UserSessionPopoverProps> = ({
           <div className="p-2.5 rounded-xl surface-inset space-y-1.5 text-[11px]">
             <div className="flex items-center justify-between">
               <span className="text-secondary flex items-center gap-1 font-medium">
-                <KeyRound className="w-3.5 h-3.5 text-amber-400" />
+                <KeyRound className="w-3.5 h-3.5 text-amber-500 dark:text-amber-400" />
                 <span>Motor Neural TTS:</span>
               </span>
-              <span className="font-mono font-bold text-emerald-300 truncate">
+              <span className="font-mono font-bold text-emerald-700 dark:text-emerald-300 truncate">
                 {health.modelTts}
               </span>
             </div>
@@ -196,26 +201,26 @@ export const UserSessionPopover: React.FC<UserSessionPopoverProps> = ({
           <div className="space-y-1">
             <div className="flex items-center justify-between px-0.5">
               <span className="text-[10px] font-mono uppercase tracking-wider text-secondary font-semibold flex items-center gap-1">
-                <Globe className="w-3 h-3 text-amber-400" />
+                <Globe className="w-3 h-3 text-amber-500 dark:text-amber-400" />
                 <span>Idioma Alvo Preferencial</span>
               </span>
-              <span className="text-[10px] font-mono font-bold text-amber-300">
+              <span className="text-[10px] font-mono font-bold text-amber-700 dark:text-amber-300">
                 {preferredLang.toUpperCase()}
               </span>
             </div>
             <div className="grid grid-cols-3 gap-1 p-1 rounded-xl surface-inset">
               {(
                 [
-                  { id: 'en', label: 'EN · Inglês' },
-                  { id: 'it', label: 'IT · Italiano' },
-                  { id: 'ja', label: 'JA · Japonês' },
+                  { id: 'en', label: 'EN Inglês' },
+                  { id: 'it', label: 'IT Italiano' },
+                  { id: 'ja', label: 'JA Japonês' },
                 ] as const
               ).map((lang) => (
                 <button
                   key={lang.id}
                   type="button"
                   onClick={() => handleSelectTargetLang(lang.id)}
-                  className={`min-h-11 py-1 px-1.5 rounded-lg text-[10px] font-mono font-bold transition-colors cursor-pointer ${
+                  className={`min-h-11 py-1 px-1.5 rounded-lg text-[10px] font-mono font-bold whitespace-nowrap transition-colors cursor-pointer ${
                     preferredLang === lang.id
                       ? 'card-matte-active text-primary'
                       : 'text-secondary hover:text-primary'
@@ -227,7 +232,7 @@ export const UserSessionPopover: React.FC<UserSessionPopoverProps> = ({
             </div>
           </div>
 
-          {/* 4. Seletor Segmentado de Tema Fosco (Escuro Fosco / Claro Fosco) */}
+          {/* 4. Seletor Segmentado de Tema e Superfície */}
           {onSelectPreset ? (
             <div
               role="group"
@@ -239,7 +244,7 @@ export const UserSessionPopover: React.FC<UserSessionPopoverProps> = ({
                   Tema do Sistema
                 </span>
                 <span className="text-[10px] font-mono font-bold text-primary">
-                  {SOFT_UI_PRESETS[activePreset]?.label ?? (theme === 'dark' ? 'Escuro Fosco' : 'Claro Fosco')}
+                  {SOFT_UI_PRESETS[activePreset]?.label ?? (theme === 'dark' ? 'Obsidian Studio' : 'Mineral Light')}
                 </span>
               </div>
               <div className="grid grid-cols-2 gap-1 surface-inset border border-[var(--border-subtle)] p-1 rounded-lg">
@@ -253,7 +258,7 @@ export const UserSessionPopover: React.FC<UserSessionPopoverProps> = ({
                       type="button"
                       aria-pressed={isSelected}
                       onClick={() => onSelectPreset(presetKey)}
-                      className={`min-h-11 px-1.5 py-1.5 rounded-md text-[11px] font-semibold flex items-center justify-center gap-1 transition-colors cursor-pointer ${
+                      className={`min-h-11 px-2 py-1.5 rounded-md text-[11px] font-semibold flex items-center justify-center gap-1.5 whitespace-nowrap transition-colors cursor-pointer ${
                         isSelected
                           ? 'card-matte-active text-primary font-bold shadow-xs'
                           : 'text-secondary hover:text-primary hover:bg-white/5'
@@ -263,13 +268,43 @@ export const UserSessionPopover: React.FC<UserSessionPopoverProps> = ({
                       <GoogleIcon
                         name={iconName}
                         size={15}
-                        className={isSelected ? 'text-amber-400' : 'text-secondary'}
+                        className={isSelected ? 'text-amber-500 dark:text-amber-400' : 'text-secondary'}
                       />
-                      <span className="truncate">{presetObj.label}</span>
+                      <span>{presetObj.label}</span>
                     </button>
                   );
                 })}
               </div>
+
+              {onSelectFxMode && (
+                <div className="pt-1 flex items-center justify-between gap-2 px-1">
+                  <span className="text-[10px] font-mono uppercase tracking-wider text-secondary font-semibold">
+                    Efeitos
+                  </span>
+                  <div className="inline-flex items-center gap-1 p-0.5 rounded-lg border border-[var(--border-subtle)]">
+                    {(
+                      [
+                        { id: 'full', label: 'Vidro' },
+                        { id: 'reduced', label: 'Reduzido' },
+                      ] as const
+                    ).map((opt) => (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        aria-pressed={fxMode === opt.id}
+                        onClick={() => onSelectFxMode(opt.id)}
+                        className={`min-h-8 px-2.5 rounded-md text-[10px] font-semibold transition-colors cursor-pointer ${
+                          fxMode === opt.id
+                            ? 'card-matte-active text-primary font-bold'
+                            : 'text-secondary hover:text-primary'
+                        }`}
+                      >
+                        {opt.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
           ) : onToggleTheme ? (
             <button
@@ -284,7 +319,7 @@ export const UserSessionPopover: React.FC<UserSessionPopoverProps> = ({
                   className="text-amber-400"
                 />
                 <span className="font-sans font-bold">
-                  {theme === 'dark' ? 'Modo Claro Fosco' : 'Modo Escuro Fosco'}
+                  {theme === 'dark' ? SOFT_UI_PRESETS.slate.label : SOFT_UI_PRESETS.obsidian.label}
                 </span>
               </div>
               <span className="text-[10px] font-mono uppercase px-1.5 py-0.5 rounded bg-white/10 text-secondary">
@@ -343,7 +378,7 @@ export const UserSessionPopover: React.FC<UserSessionPopoverProps> = ({
                 href={EXTERNAL_LINKS.GITHUB_REPO}
                 target="_blank"
                 rel="noreferrer"
-                className="min-h-11 px-2 hover:text-primary inline-flex items-center gap-1"
+                className="min-h-11 px-2 text-secondary hover:text-primary no-underline hover:no-underline inline-flex items-center gap-1 transition-colors"
               >
                 <GoogleIcon name="code" size={14} />
                 <span>GitHub</span>
@@ -364,7 +399,7 @@ export const UserSessionPopover: React.FC<UserSessionPopoverProps> = ({
             ? `${session.name} (${session.email || 'Modo Local'}) — Preferências e Tema`
             : 'Abrir menu de conta, sincronização e temas'
         }
-        className={`rail-tooltip-host w-full min-h-11 rounded-2xl card-matte transition-all cursor-pointer flex items-center ${
+        className={`rail-tooltip-host w-full min-h-11 rounded-2xl card-matte transition-[transform,box-shadow,border-color,background-color] cursor-pointer flex items-center ${
           isCollapsed ? 'justify-center p-2' : 'justify-between gap-2 px-3 py-2'
         }`}
       >
@@ -405,7 +440,7 @@ export const UserSessionPopover: React.FC<UserSessionPopoverProps> = ({
               <p className="text-[10px] font-mono text-secondary truncate">
                 {session.isGoogleAuthenticated
                   ? session.email
-                  : `Modo Local · ${SOFT_UI_PRESETS[activePreset]?.label ?? (theme === 'dark' ? 'Escuro Fosco' : 'Claro Fosco')}`}
+                  : `Modo Local · ${SOFT_UI_PRESETS[activePreset]?.label ?? (theme === 'dark' ? 'Obsidian Studio' : 'Mineral Light')}`}
               </p>
             </div>
           )}

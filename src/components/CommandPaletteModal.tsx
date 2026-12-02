@@ -1,8 +1,9 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import type { AppTab, StudySubTab, VoiceConfigSubTab } from '../utils/navigationOrganizer';
 import { VoiceProfile, GEMINI_VOICES } from '../types/voices';
+import { SOFT_UI_PRESETS } from '../config/tokens';
+import type { SoftUIThemePreset } from '../types';
 import { GoogleIcon } from './GoogleIcon';
-import { persistBrowserState } from '../services/polyglotClient';
 import { useNativeDialog } from '../utils/nativeDialog';
 import type { UnifiedHistoryItem } from '../types/polyglot';
 
@@ -18,6 +19,9 @@ export interface CommandPaletteProps {
   onOpenAuthModal?: () => void;
   historyItems?: UnifiedHistoryItem[];
   onSelectHistoryItem?: (item: UnifiedHistoryItem) => void;
+  theme?: 'dark' | 'light';
+  onSelectPreset?: (preset: SoftUIThemePreset) => void;
+  onToggleTheme?: () => void;
 }
 
 interface CommandItem {
@@ -42,6 +46,9 @@ export const CommandPaletteModal: React.FC<CommandPaletteProps> = ({
   onOpenAuthModal,
   historyItems = [],
   onSelectHistoryItem,
+  theme = 'dark',
+  onSelectPreset,
+  onToggleTheme,
 }) => {
   const [query, setQuery] = useState('');
   const [selectedIndex, setSelectedIndex] = useState(0);
@@ -244,60 +251,48 @@ export const CommandPaletteModal: React.FC<CommandPaletteProps> = ({
       });
     }
 
-    const applyPresetCommand = (presetId: 'obsidian' | 'slate', mode: 'dark' | 'light') => {
-      document.documentElement.setAttribute('data-theme', mode);
-      document.body.setAttribute('data-theme', mode);
-      document.documentElement.setAttribute('data-preset', presetId);
-      document.body.setAttribute('data-preset', presetId);
-      if (mode === 'dark') {
-        document.documentElement.classList.add('dark');
-        document.body.classList.add('dark');
-      } else {
-        document.documentElement.classList.remove('dark');
-        document.body.classList.remove('dark');
-      }
-      persistBrowserState('mytts_theme', mode);
-      persistBrowserState('mytts_preset', presetId);
-      window.dispatchEvent(new Event('mytts-theme-change'));
-      window.dispatchEvent(new Event('mytts-theme-changed'));
-      onClose();
-    };
-
-    const isCurrentlyDark =
-      document.documentElement.classList.contains('dark') ||
-      document.documentElement.getAttribute('data-theme') === 'dark';
+    const isCurrentlyDark = theme === 'dark';
 
     list.push({
       id: 'toggle-theme',
       title: 'Alternar Tema (Claro / Escuro)',
       subtitle: isCurrentlyDark
-        ? 'Mudar para Claro Fosco (slate)'
-        : 'Mudar para Escuro Fosco (obsidian)',
+        ? `Mudar para ${SOFT_UI_PRESETS.slate.label} (slate)`
+        : `Mudar para ${SOFT_UI_PRESETS.obsidian.label} (obsidian)`,
       category: 'Ações Rápidas',
       icon: isCurrentlyDark ? 'light_mode' : 'dark_mode',
-      action: () =>
-        applyPresetCommand(
-          isCurrentlyDark ? 'slate' : 'obsidian',
-          isCurrentlyDark ? 'light' : 'dark'
-        ),
+      action: () => {
+        if (onToggleTheme) {
+          onToggleTheme();
+        } else {
+          onSelectPreset?.(isCurrentlyDark ? 'slate' : 'obsidian');
+        }
+        onClose();
+      },
     });
 
     list.push({
       id: 'preset-obsidian',
-      title: 'Ativar Escuro Fosco',
-      subtitle: 'Superfícies carvão-ardósia foscas (var(--surface-canvas) / var(--surface-flat))',
+      title: `Ativar ${SOFT_UI_PRESETS.obsidian.label}`,
+      subtitle: 'Superfícies carvão-ardósia com vidro escopado',
       category: 'Ações Rápidas',
       icon: 'dark_mode',
-      action: () => applyPresetCommand('obsidian', 'dark'),
+      action: () => {
+        onSelectPreset?.('obsidian');
+        onClose();
+      },
     });
 
     list.push({
       id: 'preset-slate',
-      title: 'Ativar Claro Fosco',
-      subtitle: 'Superfícies papel-ardósia sem branco puro (var(--surface-canvas) / var(--surface-raised))',
+      title: `Ativar ${SOFT_UI_PRESETS.slate.label}`,
+      subtitle: 'Superfícies mineral claras sem branco puro',
       category: 'Ações Rápidas',
       icon: 'light_mode',
-      action: () => applyPresetCommand('slate', 'light'),
+      action: () => {
+        onSelectPreset?.('slate');
+        onClose();
+      },
     });
 
     if (onSelectHistoryItem && historyItems.length > 0) {
@@ -335,6 +330,9 @@ export const CommandPaletteModal: React.FC<CommandPaletteProps> = ({
     historyItems,
     onSelectHistoryItem,
     onClose,
+    theme,
+    onSelectPreset,
+    onToggleTheme,
   ]);
 
   const filteredCommands = useMemo(() => {
@@ -373,122 +371,126 @@ export const CommandPaletteModal: React.FC<CommandPaletteProps> = ({
     }
   };
 
-  if (!isOpen) return null;
-
   return (
     <dialog
       ref={dialogRef}
       {...({ closedby: 'any' } as Record<string, string>)}
       aria-label="Paleta de Comandos e Busca Rápida"
       onKeyDown={handleDialogKeyDown}
-      className="mx-auto mt-16 sm:mt-24 mb-auto w-[calc(100%-2rem)] max-w-2xl p-0 bg-transparent border-0 rounded-2xl shadow-2xl overflow-visible backdrop:bg-slate-950/80"
+      className="mx-auto mt-16 sm:mt-24 mb-auto w-[calc(100%-2rem)] max-w-2xl p-0 glass-layer overflow-hidden"
     >
-      <div className="relative w-full card-matte rounded-2xl overflow-hidden flex flex-col max-h-[80vh] transition-all">
-        {/* Barra de Busca Sunken */}
-        <div className="p-4 border-b border-slate-800 flex items-center gap-3 bg-slate-950/60">
-          <GoogleIcon name="search" size={22} className="text-amber-400 shrink-0" />
-          <input
-            ref={inputRef}
-            type="text"
-            className="input-sunken w-full text-base sm:text-lg font-medium"
-            placeholder="Digite para navegar, trocar tema ou escolher voz... (Ctrl+K)"
-            value={query}
-            onChange={(e) => {
-              setQuery(e.target.value);
-              setSelectedIndex(0);
-            }}
-          />
-          <kbd className="hidden sm:inline-block px-2 py-1 text-xs font-mono rounded-md">
-            ESC
-          </kbd>
-        </div>
-
-        {/* Lista de Resultados */}
-        <div ref={listRef} className="overflow-y-auto p-2 divide-y divide-slate-800/40">
-          {filteredCommands.length === 0 ? (
-            <div className="py-12 text-center text-secondary flex flex-col items-center gap-2">
-              <GoogleIcon name="search_off" size={32} className="text-secondary" />
-              <p className="text-sm font-medium">Nenhum comando ou voz encontrado para &quot;{query}&quot;</p>
-            </div>
-          ) : (
-            filteredCommands.map((cmd, idx) => {
-              const isSelected = idx === selectedIndex;
-              return (
-                <button
-                  type="button"
-                  key={cmd.id}
-                  data-selected={isSelected}
-                  onClick={() => cmd.action()}
-                  onMouseEnter={() => setSelectedIndex(idx)}
-                  className={
-                    'w-full text-left px-4 py-3 rounded-xl flex items-center justify-between cursor-pointer transition-all ' +
-                    (isSelected
-                      ? 'card-matte-active text-primary shadow-md'
-                      : 'hover:bg-slate-800/40 text-secondary border border-transparent')
-                  }
-                >
-                  <div className="flex items-center gap-3 min-w-0">
-                    <div
-                      className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 ${
-                        isSelected
-                          ? 'btn-matte-amber text-white font-bold'
-                          : 'bg-slate-900 text-secondary'
-                      }`}
-                    >
-                      <GoogleIcon name={cmd.icon} size={20} />
-                    </div>
-                    <div className="truncate">
-                      <div className="flex items-center gap-2">
-                        <span className="font-bold text-sm truncate text-primary">{cmd.title}</span>
-                        <span className="text-[10px] px-1.5 py-0.5 rounded bg-slate-900 border border-slate-800 text-secondary font-mono">
-                          {cmd.category}
-                        </span>
-                      </div>
-                      <p className="text-xs text-secondary truncate mt-0.5">{cmd.subtitle}</p>
-                    </div>
-                  </div>
-
-                  <div className="shrink-0 flex items-center gap-2 ml-3">
-                    {cmd.shortcut && (
-                      <kbd
-                        className={`text-[10px] font-mono px-2 py-0.5 rounded border ${
-                          cmd.shortcut === 'Ativa'
-                            ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30 font-semibold'
-                            : ''
-                        }`}
-                      >
-                        {cmd.shortcut}
-                      </kbd>
-                    )}
-                    {isSelected && (
-                      <GoogleIcon name="keyboard_return" size={16} className="text-amber-400" />
-                    )}
-                  </div>
-                </button>
-              );
-            })
-          )}
-        </div>
-
-        {/* Rodapé de Instrução Tátil */}
-        <div className="px-4 py-2.5 bg-slate-950/80 border-t border-slate-800 flex items-center justify-between text-[11px] text-secondary">
-          <div className="flex items-center gap-4">
-            <span className="flex items-center gap-1">
-              <kbd className="px-1.5 py-0.5 font-mono rounded">↑↓</kbd>
-              <span>Navegar</span>
-            </span>
-            <span className="flex items-center gap-1">
-              <kbd className="px-1.5 py-0.5 font-mono rounded">↵</kbd>
-              <span>Executar</span>
-            </span>
-            <span className="flex items-center gap-1">
-              <kbd className="px-1.5 py-0.5 font-mono rounded">ESC</kbd>
-              <span>Fechar</span>
-            </span>
+      {isOpen && (
+        <div className="relative w-full flex flex-col max-h-[80vh]">
+          {/* Barra de Busca Sunken */}
+          <div className="p-4 border-b border-[var(--glass-rim)] flex items-center gap-3 glass-scrim rounded-none">
+            <GoogleIcon name="search" size={22} className="text-amber-400 shrink-0" />
+            <input
+              ref={inputRef}
+              type="text"
+              className="glass-recessed w-full px-3.5 py-2 text-base sm:text-lg font-medium"
+              placeholder="Digite para navegar, trocar tema ou escolher voz... (Ctrl+K)"
+              value={query}
+              onChange={(e) => {
+                setQuery(e.target.value);
+                setSelectedIndex(0);
+              }}
+            />
+            <kbd className="hidden sm:inline-block px-2 py-1 text-xs font-mono rounded-md">
+              ESC
+            </kbd>
           </div>
-          <span className="font-mono text-amber-400 font-semibold">MyTTS Studio · Obsidian &amp; Slate</span>
+
+          {/* Lista de Resultados */}
+          <div ref={listRef} className="overflow-y-auto ui-scroller p-2 pb-3 space-y-0.5">
+            {filteredCommands.length === 0 ? (
+              <div className="py-12 text-center text-secondary flex flex-col items-center gap-2">
+                <GoogleIcon name="search_off" size={32} className="text-secondary" />
+                <p className="text-sm font-medium">Nenhum comando ou voz encontrado para &quot;{query}&quot;</p>
+              </div>
+            ) : (
+              filteredCommands.map((cmd, idx) => {
+                const isSelected = idx === selectedIndex;
+                const showCategoryHeader = idx === 0 || cmd.category !== filteredCommands[idx - 1].category;
+                return (
+                  <React.Fragment key={cmd.id}>
+                    {showCategoryHeader && (
+                      <div className="px-3 pt-2.5 pb-1 text-[10px] font-mono font-bold uppercase tracking-wider text-secondary">
+                        {cmd.category}
+                      </div>
+                    )}
+                    <button
+                      type="button"
+                      data-selected={isSelected}
+                      onClick={() => cmd.action()}
+                      onMouseEnter={() => setSelectedIndex(idx)}
+                      className={
+                        'w-full text-left px-4 py-3 rounded-xl flex items-center justify-between cursor-pointer transition-[background-color,border-color,box-shadow] ' +
+                        (isSelected
+                          ? 'card-matte-active text-primary shadow-md'
+                          : 'hover:bg-slate-800/15 text-secondary border border-transparent')
+                      }
+                    >
+                      <div className="flex items-center gap-3 min-w-0">
+                        <div
+                          className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 ${
+                            isSelected
+                              ? 'btn-matte-amber text-white font-bold'
+                              : 'surface-inset text-secondary'
+                          }`}
+                        >
+                          <GoogleIcon name={cmd.icon} size={20} />
+                        </div>
+                        <div className="truncate">
+                          <div className="flex items-center gap-2">
+                            <span className="font-bold text-sm truncate text-primary">{cmd.title}</span>
+                          </div>
+                          <p className="text-xs text-secondary truncate mt-0.5">{cmd.subtitle}</p>
+                        </div>
+                      </div>
+
+                      <div className="shrink-0 flex items-center gap-2 ml-3">
+                        {cmd.shortcut && (
+                          <kbd
+                            className={`text-[10px] font-mono px-2 py-0.5 rounded border ${
+                              cmd.shortcut === 'Ativa'
+                                ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border-emerald-500/30 font-semibold'
+                                : ''
+                            }`}
+                          >
+                            {cmd.shortcut}
+                          </kbd>
+                        )}
+                        {isSelected && (
+                          <GoogleIcon name="keyboard_return" size={16} className="text-amber-500 dark:text-amber-400" />
+                        )}
+                      </div>
+                    </button>
+                  </React.Fragment>
+                );
+              })
+            )}
+          </div>
+
+          {/* Rodapé de Instrução Tátil */}
+          <div className="px-4 py-2.5 glass-scrim rounded-none border-t border-[var(--glass-rim)] flex items-center justify-between text-[11px] text-secondary">
+            <div className="flex items-center gap-4">
+              <span className="flex items-center gap-1">
+                <kbd className="px-1.5 py-0.5 font-mono rounded">↑↓</kbd>
+                <span>Navegar</span>
+              </span>
+              <span className="flex items-center gap-1">
+                <kbd className="px-1.5 py-0.5 font-mono rounded">↵</kbd>
+                <span>Executar</span>
+              </span>
+              <span className="flex items-center gap-1">
+                <kbd className="px-1.5 py-0.5 font-mono rounded">ESC</kbd>
+                <span>Fechar</span>
+              </span>
+            </div>
+            <span className="font-mono text-amber-400 font-semibold">MyTTS Studio · v9.0</span>
+          </div>
         </div>
-      </div>
+      )}
     </dialog>
   );
 };

@@ -155,7 +155,7 @@ export const BottomAudioDock: React.FC<BottomAudioDockProps> = ({
     <aside
       id="BottomAudioDock"
       aria-label="Controles de Reprodução de Áudio"
-      className="fixed bottom-0 left-0 right-0 lg:left-[var(--left-sidebar-w)] lg:right-[var(--right-sidebar-w)] z-30 dock-matte transition-all shadow-[0_-10px_30px_rgba(0,0,0,0.6)]"
+      className="fixed bottom-0 left-0 right-0 lg:left-[var(--left-sidebar-w)] lg:right-[var(--right-sidebar-w)] z-30 glass-layer rounded-b-none transition-[left,right]"
       style={{ paddingBottom: 'max(env(safe-area-inset-bottom), 0.75rem)' }}
     >
       <input
@@ -177,9 +177,9 @@ export const BottomAudioDock: React.FC<BottomAudioDockProps> = ({
           aria-label="Progresso do áudio"
           className="absolute inset-0 w-full h-full opacity-0 z-20 cursor-pointer"
         />
-        <div className="w-full h-1 bg-slate-800 group-hover:h-1.5 transition-all">
+        <div className="w-full h-1 surface-inset group-hover:h-1.5 transition-[height]">
           <div
-            className="h-full transition-all duration-100 ease-out"
+            className="h-full transition-[width] duration-100 ease-out"
             style={{
               width: `${progressPercentage}%`,
               backgroundColor: speakerAccent,
@@ -197,17 +197,17 @@ export const BottomAudioDock: React.FC<BottomAudioDockProps> = ({
               animate={{ height: 'auto', opacity: 1 }}
               exit={{ height: 0, opacity: 0 }}
               transition={{ duration: 0.22, ease: 'easeOut' }}
-              className="overflow-hidden mb-3 border-b border-[var(--border-subtle)] pb-3"
+              className="overflow-hidden mb-3 border-b border-[var(--glass-rim)] pb-3"
             >
-              <div className="flex items-center justify-between border-b border-[var(--border-subtle)] pb-2 mb-3 pt-1">
-                <div className="flex items-center gap-1.5 bg-slate-900/90 p-1 rounded-xl border border-[var(--border-subtle)] shadow-inner">
+              <div className="flex items-center justify-between border-b border-[var(--glass-rim)] pb-2 mb-3 pt-1">
+                <div className="flex items-center gap-1.5 surface-inset p-1 rounded-xl border border-[var(--border-subtle)] shadow-inner">
                   <button
                     type="button"
                     onClick={() => setActiveDrawerTab('voice')}
-                    className={`min-h-11 flex items-center gap-1.5 px-3 rounded-lg text-xs font-semibold font-sans transition-all cursor-pointer ${
+                    className={`min-h-11 flex items-center gap-1.5 px-3 rounded-lg text-xs font-semibold font-sans transition-colors cursor-pointer ${
                       activeDrawerTab === 'voice'
                         ? 'btn-matte-primary text-white font-bold shadow-sm'
-                        : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/60'
+                        : 'text-secondary hover:text-primary hover:bg-slate-800/15'
                     }`}
                   >
                     <Sliders className="w-3.5 h-3.5" />
@@ -216,10 +216,10 @@ export const BottomAudioDock: React.FC<BottomAudioDockProps> = ({
                   <button
                     type="button"
                     onClick={() => setActiveDrawerTab('soundtrack')}
-                    className={`min-h-11 flex items-center gap-1.5 px-3 rounded-lg text-xs font-semibold font-sans transition-all cursor-pointer ${
+                    className={`min-h-11 flex items-center gap-1.5 px-3 rounded-lg text-xs font-semibold font-sans transition-colors cursor-pointer ${
                       activeDrawerTab === 'soundtrack'
                         ? 'btn-matte-primary text-white font-bold shadow-sm'
-                        : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/60'
+                        : 'text-secondary hover:text-primary hover:bg-slate-800/15'
                     }`}
                   >
                     <Music className="w-3.5 h-3.5 text-sky-400" />
@@ -232,7 +232,7 @@ export const BottomAudioDock: React.FC<BottomAudioDockProps> = ({
 
                 <div className="flex items-center gap-2">
                   {actions.exportFeedback && (
-                    <span className="inline-flex items-center gap-1.5 text-[11px] font-mono text-primary surface-inset-pill px-2.5 py-1 rounded-full border border-[var(--border-subtle)] animate-fade-in">
+                    <span className="inline-flex items-center gap-1.5 text-[11px] font-mono text-primary surface-inset-pill px-2.5 py-1 rounded-full border border-[var(--border-subtle)]">
                       <span
                         className="w-1.5 h-1.5 rounded-full shrink-0"
                         style={{ backgroundColor: 'var(--status-success)' }}
@@ -243,7 +243,7 @@ export const BottomAudioDock: React.FC<BottomAudioDockProps> = ({
                   <button
                     type="button"
                     onClick={() => setIsExpanded(false)}
-                    className="min-h-11 text-slate-400 hover:text-slate-200 flex items-center gap-1 cursor-pointer font-mono text-xs px-3 rounded-lg hover:bg-slate-900"
+                    className="min-h-11 text-secondary hover:text-primary flex items-center gap-1 cursor-pointer font-mono text-xs px-3 rounded-lg hover:bg-slate-800/15 transition-colors"
                   >
                     <span>Recolher</span>
                     <ChevronDown className="w-3 h-3" />
@@ -332,19 +332,19 @@ export const BottomAudioDock: React.FC<BottomAudioDockProps> = ({
 
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-1.5">
-                  <p className="text-xs sm:text-sm font-bold text-slate-100 truncate">
+                  <p className="text-xs sm:text-sm font-bold text-primary truncate">
                     {currentSpeaker?.name || 'DialecticPod'}
                   </p>
                   {isExpanded ? (
-                    <ChevronDown className="w-3.5 h-3.5 text-slate-400 shrink-0" aria-hidden="true" />
+                    <ChevronDown className="w-3.5 h-3.5 text-secondary shrink-0" aria-hidden="true" />
                   ) : (
-                    <ChevronUp className="w-3.5 h-3.5 text-slate-400 shrink-0" aria-hidden="true" />
+                    <ChevronUp className="w-3.5 h-3.5 text-secondary shrink-0" aria-hidden="true" />
                   )}
                 </div>
-                <p className="text-[10px] text-slate-400 truncate flex items-center gap-1">
+                <p className="text-[10px] text-secondary truncate flex items-center gap-1">
                   <span>{currentSpeaker?.roleTitle?.split(' ')[0] || 'Studio'}</span>
                   <span aria-hidden="true">•</span>
-                  <span className="font-mono text-slate-500 tabular-nums">
+                  <span className="font-mono text-tertiary tabular-nums">
                     {formatAudioTime(currentTime)} / {formatAudioTime(duration)}
                   </span>
                 </p>
@@ -365,7 +365,7 @@ export const BottomAudioDock: React.FC<BottomAudioDockProps> = ({
                     : 'Trilha sonora ativa'
                   : 'Configurar trilha sonora'
               }
-              className={`shrink-0 inline-flex items-center gap-1.5 px-2.5 min-h-11 rounded-lg text-[10px] font-mono border border-[var(--border-subtle)] transition-all cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-amber-400 ${
+              className={`shrink-0 inline-flex items-center gap-1.5 px-2.5 min-h-11 rounded-lg text-[10px] font-mono border border-[var(--border-subtle)] transition-colors cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-amber-400 ${
                 soundtrackConfig.preset !== 'none'
                   ? 'card-matte-active text-primary'
                   : 'btn-matte-dark text-secondary hover:text-primary'
@@ -389,7 +389,7 @@ export const BottomAudioDock: React.FC<BottomAudioDockProps> = ({
                 </>
               ) : (
                 <>
-                  <Music className="w-3 h-3 text-slate-500" aria-hidden="true" />
+                  <Music className="w-3 h-3 text-tertiary" aria-hidden="true" />
                   <span className="hidden sm:inline">+ Trilha</span>
                 </>
               )}
@@ -403,7 +403,7 @@ export const BottomAudioDock: React.FC<BottomAudioDockProps> = ({
                 type="button"
                 onClick={() => handleSkip(-10)}
                 aria-label="Voltar 10 segundos"
-                className="flex min-h-11 min-w-11 items-center justify-center rounded-xl text-slate-300 hover:text-white active:translate-y-px hover:bg-slate-900 transition-all cursor-pointer"
+                className="flex min-h-11 min-w-11 items-center justify-center rounded-xl text-secondary hover:text-primary active:translate-y-px hover:bg-slate-800/15 transition-colors cursor-pointer"
               >
                 <RotateCcw className="w-5 h-5" />
               </button>
@@ -412,7 +412,7 @@ export const BottomAudioDock: React.FC<BottomAudioDockProps> = ({
                 type="button"
                 onClick={onTogglePlay}
                 aria-label={isPlaying ? 'Pausar áudio' : 'Reproduzir áudio'}
-                className="flex h-12 w-12 sm:h-14 sm:w-14 items-center justify-center rounded-2xl btn-matte-primary text-white shadow-xl ring-1 ring-sky-400/40 active:translate-y-px transition-all cursor-pointer"
+                className="flex h-12 w-12 sm:h-14 sm:w-14 items-center justify-center rounded-2xl btn-matte-primary text-white shadow-xl ring-1 ring-sky-400/40 active:translate-y-px transition-[transform,background-color] cursor-pointer"
               >
                 {isPlaying ? (
                   <Pause className="w-6 h-6 fill-current" />
@@ -425,7 +425,7 @@ export const BottomAudioDock: React.FC<BottomAudioDockProps> = ({
                 type="button"
                 onClick={() => handleSkip(10)}
                 aria-label="Avançar 10 segundos"
-                className="flex min-h-11 min-w-11 items-center justify-center rounded-xl text-slate-300 hover:text-white active:translate-y-px hover:bg-slate-900 transition-all cursor-pointer"
+                className="flex min-h-11 min-w-11 items-center justify-center rounded-xl text-secondary hover:text-primary active:translate-y-px hover:bg-slate-800/15 transition-colors cursor-pointer"
               >
                 <RotateCw className="w-5 h-5" />
               </button>
@@ -434,12 +434,12 @@ export const BottomAudioDock: React.FC<BottomAudioDockProps> = ({
             <button
               type="button"
               onClick={() => setIsExpanded(!isExpanded)}
-              className="min-h-11 flex items-center gap-1.5 px-3 rounded-full bg-slate-900/90 border border-[var(--border-subtle)] text-[10px] font-sans font-medium text-slate-300 hover:text-white hover:border-slate-500 cursor-pointer transition-all active:translate-y-px"
+              className="min-h-11 flex items-center gap-1.5 px-3 rounded-full glass-recessed text-[10px] font-sans font-medium text-secondary hover:text-primary cursor-pointer transition-colors active:translate-y-px"
               title="Toque para abrir configurações de sotaque, prosódia e voz"
             >
               <span>{emotionMeta.icon}</span>
-              <span className="font-semibold text-sky-300 font-sans">{emotionMeta.ptLabel || 'Natural'}</span>
-              <span className="text-slate-400 font-mono">• {currentSpeaker?.name || 'Orador'}</span>
+              <span className="font-semibold text-sky-400 font-sans">{emotionMeta.ptLabel || 'Natural'}</span>
+              <span className="text-secondary font-mono">• {currentSpeaker?.name || 'Orador'}</span>
             </button>
           </div>
 
@@ -449,9 +449,9 @@ export const BottomAudioDock: React.FC<BottomAudioDockProps> = ({
               type="button"
               onClick={handleCycleSpeed}
               aria-label={`Velocidade atual: ${playbackRate}x. Toque para alterar.`}
-              className="flex min-h-11 min-w-11 sm:min-w-[56px] items-center justify-center gap-1 rounded-xl border border-[var(--border-subtle)] bg-slate-900 px-2 py-1 text-xs font-mono font-bold text-slate-200 hover:border-slate-700 hover:bg-slate-800 active:translate-y-px transition-all cursor-pointer shadow-sm"
+              className="flex min-h-11 min-w-11 sm:min-w-[56px] items-center justify-center gap-1 rounded-xl btn-matte-dark px-2 py-1 text-xs font-mono font-bold text-primary active:translate-y-px transition-colors cursor-pointer shadow-sm"
             >
-              <Gauge className="w-3.5 h-3.5 hidden sm:block text-slate-400" />
+              <Gauge className="w-3.5 h-3.5 hidden sm:block text-secondary" />
               <span>{playbackRate.toFixed(2).replace(/\.00$/, '')}x</span>
             </button>
 
@@ -461,7 +461,7 @@ export const BottomAudioDock: React.FC<BottomAudioDockProps> = ({
               disabled={isExportingMaster}
               title="Baixar Master de Estúdio (WAV com Trilha e Ducking)"
               aria-label="Baixar Master de Estúdio"
-              className="hidden lg:flex min-h-11 min-w-11 items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-slate-900 text-slate-300 hover:text-white hover:border-slate-700 hover:bg-slate-800 active:translate-y-px transition-all cursor-pointer shadow-sm disabled:opacity-50"
+              className="hidden lg:flex min-h-11 min-w-11 items-center justify-center rounded-xl btn-matte-dark text-secondary hover:text-primary active:translate-y-px transition-colors cursor-pointer shadow-sm disabled:opacity-50"
             >
               {isExportingMaster ? (
                 <Loader2 className="w-4 h-4 animate-spin text-sky-400" />
@@ -478,7 +478,7 @@ export const BottomAudioDock: React.FC<BottomAudioDockProps> = ({
                 player?.setVolume(nextMuted ? 0 : 1.0);
               }}
               aria-label={isMuted ? 'Desativar mudo' : 'Ativar mudo'}
-              className="hidden sm:flex min-h-11 min-w-11 items-center justify-center rounded-xl text-slate-400 hover:text-slate-200 hover:bg-slate-900 transition-all cursor-pointer"
+              className="hidden sm:flex min-h-11 min-w-11 items-center justify-center rounded-xl text-secondary hover:text-primary hover:bg-slate-800/15 transition-colors cursor-pointer"
             >
               {isMuted ? <VolumeX className="w-4 h-4 text-rose-400" /> : <Volume2 className="w-4 h-4" />}
             </button>

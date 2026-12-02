@@ -141,12 +141,12 @@ export function getSidebarNavGroups(params: {
         {
           id: 'polyglot', label: 'Chat Poliglota', shortLabel: 'Chat', badge: 'Principal',
           shortcutHint: 'Alt+1', iconName: 'translate', group: 'studio',
-          description: 'EN, IT & JA · Voz + YouTube + Live',
+          description: 'EN, IT & JA · Voz e YouTube',
         },
         {
-          id: 'voices', label: 'Configuração de Vozes', shortLabel: 'Vozes', badge: 'Estúdio',
+          id: 'voices', label: 'Estúdio de Vozes', shortLabel: 'Vozes', badge: 'Estúdio',
           shortcutHint: 'Alt+2', iconName: 'record_voice_over', group: 'studio',
-          description: 'Catálogo, Leitura Solo & Debate 2x',
+          description: 'Catálogo, Solo & Debate 2x',
           subItems: [
             { id: 'catalog', label: 'Catálogo & Favoritas', badge: '5', iconName: 'tune' },
             { id: 'solo', label: 'Leitura Solo (1 Voz)', badge: '1x', iconName: 'headphones' },
@@ -162,13 +162,13 @@ export function getSidebarNavGroups(params: {
         {
           id: 'chunks', label: 'FastChunks', shortLabel: 'Chunks', badge: 'Treino',
           shortcutHint: 'Alt+3', iconName: 'bolt', group: 'retention',
-          description: 'Blocos coloquiais e shadowing loop',
+          description: 'Blocos & treino de fala',
         },
         {
           id: 'study', label: 'Área de Estudo', shortLabel: 'Estudo',
           badge: flashcardCount > 0 ? `${flashcardCount} Cards` : 'Flashcards',
           shortcutHint: 'Alt+4', iconName: 'school', group: 'retention',
-          description: 'Importação e repetição com TTS',
+          description: 'Flashcards & revisão TTS',
           subItems: [
             { id: 'decks', label: 'Baralhos & Visão Geral', badge: 'Mapa', iconName: 'style' },
             { id: 'review', label: 'Estudar (Fila SRS)', badge: dueCount > 0 ? `${dueCount}` : 'SRS', iconName: 'auto_awesome' },

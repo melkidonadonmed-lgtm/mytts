@@ -1,30 +1,67 @@
 /* ==========================================================================
-   MYTTS STUDIO — PRESET BINDINGS & SEGMENTED NAV (DESIGN.md v8.1.0)
-   Tokens consolidated in src/styles/globals.css via light-dark().
+   MYTTS STUDIO — PRESET BINDINGS & ATMOSPHERIC CANVAS (DESIGN.md v9.0.0)
+   Tokens consolidated in src/styles/globals.css & ui-glass.css via light-dark().
    Layered cascade without importance overrides.
    ========================================================================== */
 
-[data-preset="obsidian"] {
-  color-scheme: dark;
-}
+@layer theme {
+  [data-preset="obsidian"] {
+    color-scheme: dark;
+  }
 
-[data-preset="slate"] {
-  color-scheme: light;
+  [data-preset="slate"] {
+    color-scheme: light;
+  }
 }
 
 @layer base {
   .canvas-dot-grid,
   body {
     background-color: var(--surface-canvas);
-    background-image: radial-gradient(
-      80% 45% at 50% 0%,
-      light-dark(oklch(1 0 0 / 0.45), oklch(1 0 0 / 0.035)) 0%,
-      transparent 100%
-    );
+    background-image:
+      radial-gradient(
+        65% 42% at 14% 6%,
+        light-dark(oklch(0.76 0.032 65 / 0.075), oklch(0.66 0.055 65 / 0.095)) 0%,
+        transparent 82%
+      ),
+      radial-gradient(
+        58% 46% at 88% 92%,
+        light-dark(oklch(0.70 0.03 230 / 0.065), oklch(0.62 0.05 232 / 0.085)) 0%,
+        transparent 82%
+      );
+    background-attachment: fixed;
   }
 }
 
 @layer components {
+  .surface-canvas {
+    background-color: var(--surface-canvas);
+    background-image:
+      radial-gradient(
+        65% 42% at 14% 6%,
+        light-dark(oklch(0.76 0.032 65 / 0.075), oklch(0.66 0.055 65 / 0.095)) 0%,
+        transparent 82%
+      ),
+      radial-gradient(
+        58% 46% at 88% 92%,
+        light-dark(oklch(0.70 0.03 230 / 0.065), oklch(0.62 0.05 232 / 0.085)) 0%,
+        transparent 82%
+      );
+    background-attachment: fixed;
+    color: var(--text-primary);
+  }
+
+  :root[data-fx="reduced"] .surface-canvas,
+  :root[data-fx="reduced"] body {
+    background-image: none;
+  }
+
+  @media (forced-colors: active) {
+    .surface-canvas,
+    body {
+      background-image: none;
+    }
+  }
   /* Segmented Navigation Well */
   .pill-nav-shell {
     background-color: var(--nav-shell-bg);

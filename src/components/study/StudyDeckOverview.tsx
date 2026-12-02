@@ -77,24 +77,24 @@ export const StudyDeckOverview: React.FC<StudyDeckOverviewProps> = ({
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       {/* Resumo Global Superior */}
       <section
         aria-label="Resumo geral de retenção e baralhos"
-        className="p-5 rounded-3xl card-matte border border-slate-800 flex flex-col md:flex-row md:items-center md:justify-between gap-4"
+        className="p-5 rounded-3xl card-matte border border-[var(--border-subtle)] flex flex-col md:flex-row md:items-center md:justify-between gap-4"
       >
         <div className="grid grid-cols-3 gap-3 w-full md:w-auto">
-          <div className="p-3 rounded-2xl bg-slate-900/90 border border-slate-800/80 text-center">
+          <div className="p-3 rounded-2xl bg-[var(--surface-inset)] border border-[var(--border-subtle)] text-center">
             <span className="block text-[10px] font-mono text-secondary uppercase tracking-wider">Total Cards</span>
             <span className="text-lg font-extrabold font-mono tabular-nums text-primary">{totalCards}</span>
           </div>
           <div className="p-3 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-center">
-            <span className="block text-[10px] font-mono text-amber-300 uppercase tracking-wider">Para Hoje</span>
-            <span className="text-lg font-extrabold font-mono tabular-nums text-amber-300">{totalDueToday}</span>
+            <span className="block text-[10px] font-mono text-amber-700 dark:text-amber-300 uppercase tracking-wider">Para Hoje</span>
+            <span className="text-lg font-extrabold font-mono tabular-nums text-amber-700 dark:text-amber-300">{totalDueToday}</span>
           </div>
           <div className="p-3 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 text-center">
-            <span className="block text-[10px] font-mono text-emerald-300 uppercase tracking-wider">Domínio</span>
-            <span className="text-lg font-extrabold font-mono tabular-nums text-emerald-300">{overallMastery}%</span>
+            <span className="block text-[10px] font-mono text-emerald-700 dark:text-emerald-300 uppercase tracking-wider">Domínio</span>
+            <span className="text-lg font-extrabold font-mono tabular-nums text-emerald-700 dark:text-emerald-300">{overallMastery}%</span>
           </div>
         </div>
 
@@ -110,19 +110,19 @@ export const StudyDeckOverview: React.FC<StudyDeckOverviewProps> = ({
           <button
             type="button"
             onClick={onOpenImporter}
-            className="min-h-[44px] px-4 py-2.5 rounded-xl btn-matte-dark text-secondary hover:text-primary text-xs font-bold flex items-center gap-2 border border-slate-800 cursor-pointer"
+            className="min-h-[44px] px-4 py-2.5 rounded-xl btn-matte-dark text-primary text-xs font-bold flex items-center gap-2 border border-[var(--border-subtle)] cursor-pointer"
           >
-            <GoogleIcon name="upload_file" size={16} className="text-amber-400" />
+            <GoogleIcon name="upload_file" size={16} className="text-amber-500 dark:text-amber-400" />
             <span>Importar Lote</span>
           </button>
           {totalCards > 0 && (
             <button
               type="button"
               onClick={() => onExportCsv()}
-              className="min-h-[44px] px-3.5 py-2.5 rounded-xl btn-matte-dark text-secondary hover:text-primary text-xs font-bold flex items-center gap-1.5 border border-slate-800 cursor-pointer"
+              className="min-h-[44px] px-3.5 py-2.5 rounded-xl btn-matte-dark text-primary text-xs font-bold flex items-center gap-1.5 border border-[var(--border-subtle)] cursor-pointer"
               title="Exportar todos os baralhos para CSV compatível com Anki"
             >
-              <GoogleIcon name="download" size={15} className="text-emerald-400" />
+              <GoogleIcon name="download" size={15} className="text-emerald-500 dark:text-emerald-400" />
               <span>Exportar CSV</span>
             </button>
           )}
@@ -130,7 +130,7 @@ export const StudyDeckOverview: React.FC<StudyDeckOverviewProps> = ({
       </section>
 
       {/* Modo de Separação + Reorganização Rápida */}
-      <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 p-3.5 rounded-2xl card-matte border border-slate-800">
+      <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 p-3.5 rounded-2xl card-matte border border-[var(--border-subtle)]">
         <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Modo de separação da visão geral">
           <span className="text-[11px] font-bold text-secondary mr-1">Visualizar por:</span>
           {([
@@ -145,8 +145,8 @@ export const StudyDeckOverview: React.FC<StudyDeckOverviewProps> = ({
               onClick={() => setViewMode(mode.id)}
               className={`min-h-[40px] px-3 py-1.5 rounded-xl text-xs font-bold border transition-colors cursor-pointer ${
                 viewMode === mode.id
-                  ? 'bg-amber-500/20 text-amber-300 border-amber-500/40'
-                  : 'bg-slate-900 text-secondary border-slate-800 hover:text-primary'
+                  ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/40'
+                  : 'bg-[var(--surface-inset)] text-secondary border-[var(--border-subtle)] hover:text-primary'
               }`}
             >
               {mode.label}
@@ -160,21 +160,21 @@ export const StudyDeckOverview: React.FC<StudyDeckOverviewProps> = ({
             <button
               type="button"
               onClick={() => handleReorganize('by_language', 'por Língua (EN/IT/JA)')}
-              className="min-h-[40px] px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 text-secondary hover:text-amber-300 border border-slate-800 text-[11px] font-bold cursor-pointer"
+              className="min-h-[40px] px-2.5 py-1 rounded-lg bg-[var(--surface-inset)] text-secondary hover:text-primary border border-[var(--border-subtle)] text-[11px] font-bold cursor-pointer"
             >
               Separar por Língua
             </button>
             <button
               type="button"
               onClick={() => handleReorganize('by_date', 'por Data')}
-              className="min-h-[40px] px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 text-secondary hover:text-amber-300 border border-slate-800 text-[11px] font-bold cursor-pointer"
+              className="min-h-[40px] px-2.5 py-1 rounded-lg bg-[var(--surface-inset)] text-secondary hover:text-primary border border-[var(--border-subtle)] text-[11px] font-bold cursor-pointer"
             >
               Separar por Data
             </button>
             <button
               type="button"
               onClick={() => handleReorganize('by_language_and_date', 'por Língua + Data')}
-              className="min-h-[40px] px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 text-secondary hover:text-amber-300 border border-slate-800 text-[11px] font-bold cursor-pointer"
+              className="min-h-[40px] px-2.5 py-1 rounded-lg bg-[var(--surface-inset)] text-secondary hover:text-primary border border-[var(--border-subtle)] text-[11px] font-bold cursor-pointer"
             >
               Língua + Data
             </button>
@@ -183,8 +183,8 @@ export const StudyDeckOverview: React.FC<StudyDeckOverviewProps> = ({
       </div>
 
       {reorgBanner && (
-        <div role="status" className="p-3 rounded-xl bg-emerald-950/40 border border-emerald-500/30 text-emerald-300 text-xs font-bold flex items-center gap-2">
-          <GoogleIcon name="check_circle" size={16} className="text-emerald-400 shrink-0" />
+        <div role="status" className="p-3 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 text-xs font-bold flex items-center gap-2">
+          <GoogleIcon name="check_circle" size={16} className="text-emerald-500 dark:text-emerald-400 shrink-0" />
           <span>{reorgBanner}</span>
         </div>
       )}
@@ -193,7 +193,7 @@ export const StudyDeckOverview: React.FC<StudyDeckOverviewProps> = ({
       {viewMode === 'decks' && (
         <form
           onSubmit={handleCreateDeckSubmit}
-          className="p-4 rounded-2xl card-matte border border-slate-800 flex flex-col sm:flex-row items-stretch sm:items-center gap-3"
+          className="p-4 rounded-2xl card-matte border border-[var(--border-subtle)] flex flex-col sm:flex-row items-stretch sm:items-center gap-3"
         >
           <div className="flex-1 relative">
             <input
@@ -201,16 +201,16 @@ export const StudyDeckOverview: React.FC<StudyDeckOverviewProps> = ({
               value={newDeckInput}
               onChange={(e) => setNewDeckInput(e.target.value)}
               placeholder="Criar novo baralho (ex: Viagem Itália, Expressões C1, JLPT N3)..."
-              className="w-full min-h-[44px] px-3.5 py-2 rounded-xl input-sunken text-xs text-primary placeholder-slate-500 border border-slate-800 focus:outline-none focus:border-amber-500/50"
+              className="w-full min-h-[44px] px-3.5 py-2 rounded-xl bg-[var(--surface-raised)] dark:bg-[var(--surface-inset)] text-xs text-primary placeholder:text-[var(--text-secondary)] border border-[var(--border-subtle)] focus:outline-none focus:border-amber-500/60"
               aria-label="Nome do novo baralho"
             />
           </div>
           <button
             type="submit"
             disabled={!newDeckInput.trim()}
-            className="min-h-[44px] px-4 py-2 rounded-xl btn-matte-amber text-white text-xs font-bold flex items-center justify-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+            className="min-h-[44px] px-4 py-2 rounded-xl btn-matte-amber text-white text-xs font-bold flex items-center justify-center gap-1.5 disabled:bg-[var(--surface-inset)] disabled:text-[var(--text-secondary)] disabled:border-[var(--border-subtle)] disabled:shadow-none disabled:opacity-100 disabled:cursor-not-allowed cursor-pointer"
           >
-            <GoogleIcon name="add" size={16} />
+            <GoogleIcon name="add" size={16} className="text-current" />
             <span>Adicionar Baralho</span>
           </button>
         </form>
@@ -219,7 +219,10 @@ export const StudyDeckOverview: React.FC<StudyDeckOverviewProps> = ({
       {/* Visão 1: Por Baralho */}
       {viewMode === 'decks' && (
         summaries.length === 0 ? (
-          <div className="p-10 rounded-3xl card-matte border border-slate-800 text-center space-y-3">
+          <div className="p-10 rounded-3xl card-matte border border-[var(--border-subtle)] text-center space-y-3">
+            <div className="w-10 h-10 rounded-xl bg-[var(--surface-inset)] border border-[var(--border-subtle)] flex items-center justify-center text-secondary mx-auto">
+              <GoogleIcon name="style" size={20} />
+            </div>
             <p className="text-sm font-semibold text-primary">Nenhum baralho disponível no momento.</p>
             <p className="text-xs text-secondary">Crie seu primeiro baralho acima ou importe um arquivo Anki/CSV.</p>
           </div>

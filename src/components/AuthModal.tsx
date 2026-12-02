@@ -195,124 +195,120 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
     onClose();
   };
 
-  if (!isOpen) return null;
-
   return (
     <dialog
       ref={dialogRef}
       {...({ closedby: 'any' } as Record<string, string>)}
       aria-labelledby="auth-modal-title"
-      className="m-auto w-full max-w-md rounded-3xl card-matte p-0 text-primary shadow-2xl border border-[var(--border-subtle)] bg-transparent backdrop:bg-slate-950/80"
+      className="m-auto w-[calc(100%-2rem)] max-w-md glass-layer p-0 text-primary"
     >
-      <div className="p-5 sm:p-6 flex flex-col gap-4">
-        {/* Cabeçalho */}
-        <div className="flex items-start justify-between gap-3">
-          <div>
-            <span className="inline-flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded-full surface-inset-pill text-secondary border border-[var(--border-subtle)] font-bold">
-              <span className="w-1.5 h-1.5 rounded-full bg-amber-400" aria-hidden="true" />
-              <span>Sessão &amp; Sincronização Cloud</span>
-            </span>
-            <h2 id="auth-modal-title" className="text-lg font-extrabold text-primary font-display mt-1.5">
-              Conectar ao MyTTS Studio
-            </h2>
-            <p className="text-xs text-secondary mt-0.5">
-              Sincronize seu histórico, chunks e baralhos de flashcards em São Paulo (southamerica-east1).
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Fechar modal de autenticação"
-            className="min-h-11 min-w-11 inline-flex items-center justify-center rounded-xl text-secondary hover:text-primary hover:bg-slate-800/60 cursor-pointer shrink-0"
-          >
-            <X className="w-4 h-4" />
-          </button>
-        </div>
-
-        {/* Sessão Google Ativa */}
-        {session.isGoogleAuthenticated && (
-          <div className="p-3.5 rounded-2xl card-matte-active border border-[var(--border-control)] flex items-center justify-between gap-3">
-            <div className="min-w-0">
-              <div className="flex items-center gap-1.5 text-xs font-bold text-primary">
-                <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-                <span className="truncate">{session.name}</span>
-              </div>
-              <p className="text-[11px] font-mono text-secondary truncate mt-0.5">{session.email}</p>
+      {isOpen && (
+        <div className="p-5 sm:p-6 flex flex-col gap-4">
+          {/* Cabeçalho */}
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <h2 id="auth-modal-title" className="text-lg font-extrabold text-primary font-display">
+                Conectar ao MyTTS Studio
+              </h2>
+              <p className="text-xs text-secondary mt-1">
+                Sincronize seu histórico, chunks e baralhos de flashcards em São Paulo (southamerica-east1).
+              </p>
             </div>
             <button
               type="button"
-              onClick={handleUseGuestWorkspace}
-              className="min-h-11 px-3 rounded-xl btn-matte-dark text-xs font-bold text-secondary hover:text-primary inline-flex items-center gap-1.5 cursor-pointer shrink-0"
+              onClick={onClose}
+              aria-label="Fechar modal de autenticação"
+              className="min-h-11 min-w-11 inline-flex items-center justify-center rounded-xl text-secondary hover:text-primary hover:bg-slate-800/15 cursor-pointer shrink-0 transition-colors"
             >
-              <LogOut className="w-3.5 h-3.5" />
-              <span>Sair</span>
+              <X className="w-4 h-4" />
             </button>
           </div>
-        )}
 
-        {/* Autenticação Oficial Google Identity Services (Zero-Trust ID Token) */}
-        <div className="space-y-2.5 p-4 rounded-2xl surface-inset border border-[var(--border-subtle)]">
-          <div className="flex items-center gap-1.5 text-xs font-bold text-primary">
-            <ShieldCheck className="w-4 h-4 text-amber-400 shrink-0" />
-            <span>Autenticação Verificada via Google OAuth</span>
-          </div>
-
-          {googleClientId ? (
-            <div className="flex flex-col items-center gap-2 py-1">
-              <div ref={gsiContainerRef} className="flex justify-center min-h-11 overflow-hidden" />
-              {isSubmitting && (
-                <p className="text-[11px] font-mono text-amber-300">Validando credencial Google...</p>
-              )}
+          {/* Sessão Google Ativa */}
+          {session.isGoogleAuthenticated && (
+            <div className="p-3.5 rounded-2xl card-matte-active border border-[var(--border-control)] flex items-center justify-between gap-3">
+              <div className="min-w-0">
+                <div className="flex items-center gap-1.5 text-xs font-bold text-primary">
+                  <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+                  <span className="truncate">{session.name}</span>
+                </div>
+                <p className="text-[11px] font-mono text-secondary truncate mt-0.5">{session.email}</p>
+              </div>
+              <button
+                type="button"
+                onClick={handleUseGuestWorkspace}
+                className="ui-btn glass-button text-xs font-bold text-secondary hover:text-primary shrink-0"
+              >
+                <LogOut className="w-3.5 h-3.5" />
+                <span>Sair</span>
+              </button>
             </div>
-          ) : isConfigLoaded ? (
-            <div className="p-3 rounded-xl surface-flat border border-[var(--border-control)] text-xs text-secondary space-y-1">
-              <p className="font-bold text-primary">Login Google OAuth não configurado neste servidor</p>
-              <p className="text-[11px] leading-relaxed">
-                Defina <code className="font-mono text-primary">GOOGLE_CLIENT_ID</code> no ambiente do servidor para habilitar o botão oficial Google Identity Services. Enquanto isso, utilize o Modo Local abaixo.
+          )}
+
+          {/* Autenticação Oficial Google Identity Services (Zero-Trust ID Token) */}
+          <div className="space-y-2.5 p-4 rounded-2xl glass-scrim border border-[var(--glass-rim)]">
+            <div className="flex items-center gap-1.5 text-xs font-bold text-primary">
+              <ShieldCheck className="w-4 h-4 text-amber-400 shrink-0" />
+              <span>Autenticação Verificada via Google OAuth</span>
+            </div>
+
+            {googleClientId ? (
+              <div className="flex flex-col items-center gap-2 py-1">
+                <div ref={gsiContainerRef} className="flex justify-center min-h-11 overflow-hidden" />
+                {isSubmitting && (
+                  <p className="text-[11px] font-mono text-amber-400">Validando credencial Google...</p>
+                )}
+              </div>
+            ) : isConfigLoaded ? (
+              <div className="p-3 rounded-xl surface-flat border border-[var(--border-control)] text-xs text-secondary space-y-1">
+                <p className="font-bold text-primary">Login Google OAuth não configurado neste servidor</p>
+                <p className="text-[11px] leading-relaxed">
+                  Defina <code className="font-mono text-primary">GOOGLE_CLIENT_ID</code> no ambiente do servidor para habilitar o botão oficial Google Identity Services. Enquanto isso, utilize o Modo Local abaixo.
+                </p>
+              </div>
+            ) : (
+              <p className="text-[11px] font-mono text-secondary py-2 text-center">
+                Verificando configuração OAuth...
               </p>
-            </div>
-          ) : (
-            <p className="text-[11px] font-mono text-secondary py-2 text-center">
-              Verificando configuração OAuth...
-            </p>
-          )}
+            )}
 
-          {errorMsg && (
-            <p
-              role="alert"
-              className="text-[11px] text-rose-300 surface-flat border border-[var(--border-control)] px-2.5 py-1.5 rounded-lg"
+            {errorMsg && (
+              <p
+                role="alert"
+                className="text-[11px] text-rose-400 surface-flat border border-[var(--border-control)] px-2.5 py-1.5 rounded-lg"
+              >
+                {errorMsg}
+              </p>
+            )}
+          </div>
+
+          {/* Opção de Workspace Local / Visitante + Indicador Explícito de Persistência */}
+          <div className="pt-2 border-t border-[var(--border-subtle)] flex flex-col gap-2">
+            <button
+              type="button"
+              onClick={handleUseGuestWorkspace}
+              className="w-full ui-btn glass-button text-xs font-semibold text-secondary hover:text-primary justify-between"
             >
-              {errorMsg}
-            </p>
-          )}
-        </div>
+              <span className="flex items-center gap-2">
+                <Database className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                <span>Continuar em Modo Local (Offline / Guest Workspace)</span>
+              </span>
+              <span className="text-[10px] font-mono px-1.5 py-0.5 rounded surface-inset text-secondary">IndexedDB</span>
+            </button>
 
-        {/* Opção de Workspace Local / Visitante + Indicador Explícito de Persistência */}
-        <div className="pt-2 border-t border-[var(--border-subtle)] flex flex-col gap-2">
-          <button
-            type="button"
-            onClick={handleUseGuestWorkspace}
-            className="w-full min-h-11 px-3 py-2 rounded-xl btn-matte-dark text-xs font-semibold text-secondary hover:text-primary flex items-center justify-between cursor-pointer"
-          >
-            <span className="flex items-center gap-2">
-              <Database className="w-3.5 h-3.5 text-amber-400 shrink-0" />
-              <span>Continuar em Modo Local (Offline / Guest Workspace)</span>
-            </span>
-            <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-white/10">IndexedDB</span>
-          </button>
-
-          <div className="flex items-center justify-between text-[10px] font-mono text-secondary px-1">
-            <span className="inline-flex items-center gap-1">
-              <Cloud className="w-3 h-3 text-emerald-400" />
-              <span>Cloud: Firestore (southamerica-east1)</span>
-            </span>
-            <span className="inline-flex items-center gap-1">
-              <ShieldCheck className="w-3 h-3 text-amber-400" />
-              <span>Cookie HttpOnly assinado</span>
-            </span>
+            <div className="flex items-center justify-between text-[10px] font-mono text-secondary px-1">
+              <span className="inline-flex items-center gap-1">
+                <Cloud className="w-3 h-3 text-emerald-400" />
+                <span>Cloud: Firestore (southamerica-east1)</span>
+              </span>
+              <span className="inline-flex items-center gap-1">
+                <ShieldCheck className="w-3 h-3 text-amber-400" />
+                <span>Cookie HttpOnly assinado</span>
+              </span>
+            </div>
           </div>
         </div>
-      </div>
+      )}
     </dialog>
   );
 };

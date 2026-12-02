@@ -41,7 +41,7 @@ export const MobileAppHeader: React.FC<MobileAppHeaderProps> = ({
   historyCount = 0,
 }) => {
   return (
-    <header className="px-2.5 sm:px-4 py-1.5 border-b border-[var(--border-subtle)] dock-matte !rounded-t-none !rounded-b-2xl flex flex-col gap-1.5 lg:hidden sticky top-0 z-30">
+    <header className="px-2.5 sm:px-4 py-1.5 border-b border-[var(--glass-rim)] glass-acrylic rounded-t-none rounded-b-2xl flex flex-col gap-1.5 lg:hidden sticky top-0 z-30">
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2 min-w-0">
           <button

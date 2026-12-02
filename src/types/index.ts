@@ -13,7 +13,7 @@ export interface AuditTelemetryResult {
   secScore: number;
   weightedTotal: number;
   zeroCobaltVerified: boolean;
-  zeroGlassmorphismVerified: boolean;
+  scopedGlassmorphismVerified: boolean;
 }
 
 export interface SoftCardProps {

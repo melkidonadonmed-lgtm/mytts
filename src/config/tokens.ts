@@ -16,12 +16,12 @@ export interface DesignTokenPalette {
   accentEmerald: string;
 }
 
-export const DESIGN_SYSTEM_VERSION = '8.1.0' as const;
+export const DESIGN_SYSTEM_VERSION = '9.0.0' as const;
 
 export const SOFT_UI_PRESETS: Record<SoftUIThemePreset, DesignTokenPalette> = {
   obsidian: {
     id: 'obsidian',
-    label: 'Tactile Matte',
+    label: 'Obsidian Studio',
     mode: 'dark',
     canvas: 'oklch(0.155 0.012 260)',
     flat: 'oklch(0.195 0.018 262)',
@@ -36,7 +36,7 @@ export const SOFT_UI_PRESETS: Record<SoftUIThemePreset, DesignTokenPalette> = {
   },
   slate: {
     id: 'slate',
-    label: 'Steadfast Stainless',
+    label: 'Mineral Light',
     mode: 'light',
     canvas: 'oklch(0.93 0.01 250)',
     flat: 'oklch(0.955 0.006 250)',

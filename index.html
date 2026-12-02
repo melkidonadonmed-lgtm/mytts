@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR" class="dark h-full bg-slate-950 text-slate-100" data-theme="dark">
+<html lang="pt-BR" class="dark h-full" data-theme="dark" data-mode="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -9,13 +9,20 @@
         try {
           var rawPreset = localStorage.getItem('mytts_preset');
           var rawTheme = localStorage.getItem('mytts_theme');
+          var rawFx = localStorage.getItem('mytts_fx');
           var p = (rawPreset || '').toLowerCase().trim();
           var isLight = p === 'moss' || p === 'light' || p === 'slate' || (!rawPreset && rawTheme === 'light');
           var mode = isLight ? 'light' : 'dark';
           var preset = isLight ? 'slate' : 'obsidian';
           var docEl = document.documentElement;
           docEl.setAttribute('data-theme', mode);
+          docEl.setAttribute('data-mode', mode);
           docEl.setAttribute('data-preset', preset);
+          if (rawFx === 'reduced') {
+            docEl.setAttribute('data-fx', 'reduced');
+          } else {
+            docEl.removeAttribute('data-fx');
+          }
           if (mode === 'dark') {
             docEl.classList.add('dark');
           } else {
@@ -35,10 +42,10 @@
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f172a'/%3E%3Cpath d='M9 16v-4m4 8V12m4 10V10m4 8v-4m4 2v-1' stroke='%23f59e0b' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <!-- Google Fonts: Plus Jakarta Sans, Inter, Outfit, IBM Plex Sans e IBM Plex Mono / JetBrains Mono -->
-    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <!-- Google Fonts (2 familias canonicas): Plus Jakarta Sans & IBM Plex Mono -->
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   </head>
-  <body class="h-full selection:bg-amber-500/20 selection:text-amber-200 bg-slate-950 text-slate-100">
+  <body class="h-full selection:bg-amber-500/20 selection:text-amber-200 text-primary">
     <!-- Estados de inicialização: vazio, carregando, sucesso e erro -->
     <div id="root" class="h-full"></div>
     <noscript>Erro ao carregar: ative o JavaScript para iniciar o MyTTS Studio com sucesso.</noscript>

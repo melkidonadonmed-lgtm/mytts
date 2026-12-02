@@ -346,20 +346,17 @@ export const FastChunkAudioApp: React.FC<FastChunkAudioAppProps> = ({
   return (
     <div className="flex-1 flex flex-col font-sans pb-24 selection:bg-amber-500/20">
       {/* 1. Header Focado e Rápido */}
-      <header className="lg:sticky lg:top-0 z-20 dock-matte border-b border-[var(--border-subtle)] px-3 sm:px-6 lg:px-8 py-3">
+      <header className="lg:sticky lg:top-0 z-20 lg-glass-acrylic rounded-none border-x-0 border-t-0 px-3 sm:px-6 lg:px-8 py-3">
         <div className="max-w-[1440px] mx-auto flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
             <div className="h-9 w-9 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-400 shrink-0">
               <Sparkles className="h-5 w-5" />
             </div>
             <div>
-              <h1 className="text-sm sm:text-base font-bold text-primary flex items-center gap-1.5 font-display">
+              <h1 className="text-sm sm:text-base font-bold text-primary font-display">
                 FastChunks
-                <span className="text-[10px] font-mono bg-amber-400/10 text-amber-300 border border-amber-400/20 rounded-full px-2 py-0.5">
-                  Áudio Direto
-                </span>
               </h1>
-              <p className="text-[11px] text-secondary">Blocos de fala natural e treino auditivo</p>
+              <p className="text-[11px] text-secondary">Blocos de fala natural e áudio neural direto</p>
             </div>
           </div>
 
@@ -380,24 +377,30 @@ export const FastChunkAudioApp: React.FC<FastChunkAudioAppProps> = ({
                 onClick={onOpenStudyTab}
                 className="min-h-11 px-3 py-1.5 rounded-xl btn-matte-dark border border-[var(--border-subtle)] text-xs font-semibold text-primary flex items-center gap-1.5 cursor-pointer"
               >
-                <GoogleIcon name="school" size={15} className="text-amber-400" />
+                <GoogleIcon name="school" size={15} className="text-amber-500 dark:text-amber-400" />
                 <span>Área de Estudo</span>
-                <span className="px-1.5 py-0.5 rounded-full bg-amber-500 text-slate-950 font-mono text-[10px] font-extrabold tabular-nums">
+                <span
+                  className={`px-1.5 py-0.5 rounded-full font-mono text-[10px] font-extrabold tabular-nums ${
+                    flashcardCount > 0
+                      ? 'bg-amber-600 text-white'
+                      : 'bg-[var(--surface-inset)] text-primary border border-[var(--border-subtle)]'
+                  }`}
+                >
                   {flashcardCount}
                 </span>
               </button>
             )}
 
-            <div className="flex items-center bg-slate-900 border border-[var(--border-subtle)] rounded-xl p-0.5">
+            <div className="flex items-center surface-inset border border-[var(--border-subtle)] rounded-xl p-1 gap-0.5">
               {[0.8, 1.0, 1.25].map((rate) => (
                 <button
                   key={rate}
                   type="button"
                   onClick={() => setPlaybackRate(rate)}
-                  className={`min-h-11 px-2.5 rounded-lg text-xs font-mono tabular-nums font-semibold transition-all cursor-pointer ${
+                  className={`min-h-9 px-3 rounded-[8px] text-xs font-sans tabular-nums font-semibold transition-colors cursor-pointer ${
                     playbackRate === rate
-                      ? 'bg-amber-400 text-slate-950 shadow-sm'
-                      : 'text-slate-400 hover:text-slate-200'
+                      ? 'btn-matte-amber text-white shadow-sm'
+                      : 'text-secondary hover:text-primary'
                   }`}
                   title={`Velocidade de reprodução: ${rate}x`}
                 >
@@ -424,13 +427,13 @@ export const FastChunkAudioApp: React.FC<FastChunkAudioAppProps> = ({
                     setLoopDrillId(null);
                     window.speechSynthesis?.cancel();
                   }}
-                  className={`min-h-11 flex items-center justify-center gap-2 rounded-xl border text-xs font-semibold transition-all active:translate-y-px cursor-pointer ${
+                  className={`min-h-11 flex items-center justify-center gap-2 rounded-xl border text-xs font-semibold transition-colors cursor-pointer ${
                     isSelected
-                      ? 'border-amber-400/60 bg-amber-400/10 text-amber-200 shadow-sm shadow-amber-500/10'
-                      : 'border-[var(--border-subtle)] bg-slate-900/60 text-slate-400 hover:border-[var(--border-control)] hover:text-slate-200'
+                      ? 'card-matte-active text-primary font-bold'
+                      : 'card-matte text-secondary hover:text-primary'
                   }`}
                 >
-                  <span className="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-slate-950/60 border border-[var(--border-subtle)]">
+                  <span className="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-[var(--surface-inset)] text-primary border border-[var(--border-subtle)]">
                     {lang.flag}
                   </span>
                   <span>{lang.label}</span>
@@ -446,18 +449,18 @@ export const FastChunkAudioApp: React.FC<FastChunkAudioAppProps> = ({
               onChange={(e) => setSearchTerm(e.target.value)}
               placeholder="Buscar por situação (ex: topo, relaxa, resumindo)..."
               aria-label="Buscar chunk por situação ou expressão"
-              className="min-h-11 w-full rounded-xl border border-[var(--border-control)] bg-slate-900/80 px-4 pl-10 text-sm text-slate-100 placeholder-slate-500 focus:border-amber-400/70 focus:outline-none transition-colors"
+              className="min-h-11 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-raised)] px-4 pl-10 text-sm text-primary placeholder:text-[var(--text-secondary)] focus:border-amber-500/70 focus:outline-none transition-colors"
             />
-            <Search className="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Search className="w-4 h-4 text-secondary absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
           </div>
 
           <div className="lg:col-span-3">
             <button
               type="button"
               onClick={() => setIsModalOpen(true)}
-              className="min-h-11 w-full rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-bold text-xs px-4 flex items-center justify-center gap-2 shadow-lg shadow-amber-500/10 active:translate-y-px transition-all cursor-pointer"
+              className="min-h-11 w-full rounded-xl btn-matte-amber text-white font-bold text-xs px-4 flex items-center justify-center gap-2 shadow-sm transition-colors cursor-pointer"
             >
-              <Sparkles className="w-4 h-4 shrink-0" />
+              <Sparkles className="w-4 h-4 shrink-0 text-white" />
               <span>Extrair ou Criar Chunks IA</span>
             </button>
           </div>

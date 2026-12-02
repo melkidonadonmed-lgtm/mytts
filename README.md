@@ -35,7 +35,7 @@ Para diagramas de sequência, ADRs e estratégia de recuperação, consulte [`do
 
 ## Stack & Modelos (SSOT em `src/server/modelRegistry.ts`)
 
-- **Frontend:** React 19, TypeScript 7 (`strict`), Tailwind CSS v4 (`@tailwindcss/vite`), Vite 8, `motion`, `lucide-react`, Outfit + Plus Jakarta Sans / Inter + IBM Plex Mono / JetBrains Mono.
+- **Frontend:** React 19, TypeScript 7 (`strict`), Tailwind CSS v4 (`@tailwindcss/vite`), Vite 8, `motion`, `lucide-react`, Plus Jakarta Sans + IBM Plex Mono.
 - **Backend:** Node.js `>= 22.12`, Express 4, `ws` 8 (`/ws/live`), `tsx`, `@google/genai ^3.6.1`, `@google-cloud/firestore ^9.3.0`, `google-auth-library ^11.3.4`, `helmet`, `express-rate-limit`.
 - **Infraestrutura:** Google Cloud Run (`southamerica-east1`, projeto `agent-md-506215`), Firebase Hosting (`https://mytts.web.app`), GitHub Actions (`.github/workflows/quality.yml` e `deploy.yml`).
 - **Modelos Ativos:**
@@ -86,5 +86,5 @@ O deploy canônico para São Paulo (`southamerica-east1`) utiliza [`scripts/depl
 - [`.context/spec.md`](.context/spec.md): Contratos funcionais dos módulos SPA, endpoints REST e protocolo `/ws/live`.
 - [`.context/changelog_archive.md`](.context/changelog_archive.md): Arquivo histórico compacto de marcos anteriores.
 - [`docs/architecture.md`](docs/architecture.md): Topologia, fluxos Mermaid, ADRs, persistência e rollback.
-- [`DESIGN.md`](DESIGN.md): Single Source of Truth visual (OKLCH 5-Plane Tactile Matte v8.1.0, acessibilidade e tokens).
+- [`DESIGN.md`](DESIGN.md): Single Source of Truth visual (`ui-foundation` + scoped 3-plane `ui-glassmorphism` v9.0.0, acessibilidade e tokens).
 - [`SECURITY.md`](SECURITY.md): Política de segurança, controles Zero-Trust e reporte de vulnerabilidades.

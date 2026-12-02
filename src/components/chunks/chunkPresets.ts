@@ -32,7 +32,7 @@ export const CHUNK_PRESETS: Record<TargetLang, Record<string, ChunkItem[]>> = {
         chunk: "Don't sweat it.",
         literalOrNuance: 'Esquenta a cabeça não / rlx',
         meaning: "Equivalente mais solto e coloquial para 'you're welcome' ou 'no problem'.",
-        context: 'Alívio de tensão / agradecimento',
+        context: 'Alívio / cortesia',
         pronunciationHint: 'dôunt-suét-it',
       },
       {

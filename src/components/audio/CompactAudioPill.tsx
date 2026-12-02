@@ -30,7 +30,7 @@ export const CompactAudioPill: React.FC<CompactAudioPillProps> = ({
       aria-label="Pílula de Produtor e Linha Animada"
       className="fixed bottom-3 left-0 right-0 lg:left-[var(--left-sidebar-w)] lg:right-[var(--right-sidebar-w)] z-30 px-4 pointer-events-none"
     >
-      <div className="max-w-3xl mx-auto card-matte rounded-full px-3.5 py-2 shadow-2xl border border-amber-400/30 flex items-center justify-between gap-3 pointer-events-auto">
+      <div className="max-w-3xl mx-auto glass-acrylic rounded-full px-3.5 py-2 flex items-center justify-between gap-3 pointer-events-auto">
         <button
           type="button"
           onClick={onTogglePlay}
@@ -53,12 +53,12 @@ export const CompactAudioPill: React.FC<CompactAudioPillProps> = ({
         >
           <div className="flex-1 h-2 rounded-full surface-inset overflow-hidden">
             <div
-              className={`h-full rounded-full transition-all ${
+              className={`h-full rounded-full transition-[width,background-color] ${
                 isPlaying
                   ? 'bg-gradient-to-r from-amber-500 via-emerald-400 to-amber-300 animate-pulse'
                   : 'bg-amber-500/70'
               }`}
-              style={{ width: `${Math.max(12, progressPercentage)}%` }}
+              style={{ width: `${isPlaying || currentTime > 0 ? Math.max(4, progressPercentage) : 0}%` }}
             />
           </div>
           <span className="text-[11px] font-mono tabular-nums text-secondary shrink-0">

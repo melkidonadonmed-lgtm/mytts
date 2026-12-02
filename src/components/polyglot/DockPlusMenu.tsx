@@ -43,7 +43,7 @@ export const DockPlusMenu: React.FC<DockPlusMenuProps> = ({
   <div
     role="menu"
     aria-label="Selecionar serviço do chat ou enviar para o Estúdio de Criação"
-    className="absolute bottom-full left-0 mb-2.5 w-full sm:w-[420px] max-h-[72dvh] overflow-y-auto overscroll-contain rounded-2xl card-matte p-3 shadow-2xl border border-[var(--border-control)] z-50 flex flex-col gap-3 animate-in fade-in"
+    className="absolute bottom-full left-0 mb-2.5 w-full sm:w-[420px] max-h-[72dvh] overflow-y-auto ui-scroller rounded-2xl glass-layer p-3 z-50 flex flex-col gap-3"
   >
     {/* Seção 1: Enviar Texto / Conversa para o Estúdio de Criação */}
     {onSendToCreationStudio && (
@@ -64,7 +64,7 @@ export const DockPlusMenu: React.FC<DockPlusMenuProps> = ({
               type="button"
               role="menuitem"
               onClick={() => onSendToCreationStudio(srv.id)}
-              className="min-h-11 p-2.5 rounded-xl btn-matte-dark hover:border-amber-400/40 text-left flex items-center gap-2 cursor-pointer transition-all"
+              className="min-h-11 p-2.5 rounded-xl btn-matte-dark hover:border-amber-400/40 text-left flex items-center gap-2 cursor-pointer transition-colors"
             >
               <GoogleIcon name={srv.icon} size={16} className="text-amber-400 shrink-0" />
               <div className="min-w-0">

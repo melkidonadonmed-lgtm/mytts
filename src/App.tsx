@@ -54,7 +54,14 @@ export default function App() {
     return readBrowserState('mytts_history_open') === 'true';
   });
 
-  const { activePreset, theme, handleSelectPreset, handleToggleBinaryTheme } = useThemeManager();
+  const {
+    activePreset,
+    theme,
+    fxMode,
+    handleSelectPreset,
+    handleToggleBinaryTheme,
+    handleSelectFxMode,
+  } = useThemeManager();
   const history = useAppHistory();
   const debate = useDebateStudio({
     userId: history.userSession.uid,
@@ -267,6 +274,8 @@ export default function App() {
         onToggleTheme={handleToggleBinaryTheme}
         activePreset={activePreset}
         onSelectPreset={handleSelectPreset}
+        fxMode={fxMode}
+        onSelectFxMode={handleSelectFxMode}
       />
 
       {/* 2. Central Workspace (Coupled to dynamic widths of both Sidebars) */}
@@ -315,9 +324,6 @@ export default function App() {
           className="flex-1 flex flex-col outline-none"
         >
           <WorkspaceBreadcrumbBar
-            activeTab={activeTab}
-            voiceConfigSubTab={voiceConfigSubTab}
-            studySubTab={studySubTab}
             breadcrumbTrail={breadcrumbTrail}
             selectedVoice={selectedVoice}
             isRightHistoryOpen={isRightHistoryOpen}
@@ -410,9 +416,9 @@ export default function App() {
           )}
         </main>
 
-        {/* Bottom Audio Dock (Displayed when active script exists in Voices tab) */}
+        {/* Bottom Audio Dock (Displayed during Debate or active playback in Voices tab) */}
         {activeTab === 'voices' &&
-          (voiceConfigSubTab === 'debate' || Boolean(debate.script?.turns?.length)) && (
+          (voiceConfigSubTab === 'debate' || debate.isPlaying) && (
             <BottomAudioDock
               player={debate.player}
               script={debate.script}
@@ -465,10 +471,11 @@ export default function App() {
       {/* 5. Unified Google Login / Session / TTS Diagnostics Modal */}
       <AuthModal isOpen={isAuthModalOpen} onClose={() => setIsAuthModalOpen(false)} />
 
-      {/* Architecture & Inspection Modal */}
-      {activeTab === 'architecture' && (
-        <ArchitectureModal onClose={() => handleNavigateTab('polyglot')} />
-      )}
+      {/* Architecture & Inspection Modal (mounted for top-layer exit transitions) */}
+      <ArchitectureModal
+        isOpen={activeTab === 'architecture'}
+        onClose={() => handleNavigateTab('polyglot')}
+      />
 
       {/* Tactile Command Palette Modal (Ctrl + K) */}
       <CommandPaletteModal
@@ -482,6 +489,9 @@ export default function App() {
         onOpenAuthModal={() => setIsAuthModalOpen(true)}
         historyItems={history.unifiedHistoryItems}
         onSelectHistoryItem={handleSelectHistoryItem}
+        theme={theme}
+        onSelectPreset={handleSelectPreset}
+        onToggleTheme={handleToggleBinaryTheme}
       />
     </div>
   );
